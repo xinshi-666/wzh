@@ -9,6 +9,7 @@ public static class BuildPatrol
     [MenuItem("Patrol/Build Windows demo")]
     public static void Build()
     {
+        ValidateStation.Run();
         const string scenePath="Assets/Training.unity";
         const string surface="Assets/Resources/StationSurface.mat";
         if(!AssetDatabase.IsValidFolder("Assets/Resources"))
@@ -24,14 +25,14 @@ public static class BuildPatrol
         PlayerSettings.companyName="MetroTraining";
         PlayerSettings.productName="MetroPatrol";
         PlayerSettings.fullScreenMode=FullScreenMode.Windowed;
-        PlayerSettings.defaultScreenWidth=1280;
-        PlayerSettings.defaultScreenHeight=720;
+        PlayerSettings.defaultScreenWidth=1440;
+        PlayerSettings.defaultScreenHeight=810;
         PlayerSettings.resizableWindow=true;
         PlayerSettings.runInBackground=true;
         PlayerSettings.SetManagedStrippingLevel(UnityEditor.Build.NamedBuildTarget.Standalone,ManagedStrippingLevel.Disabled);
         EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(scenePath,true)};
         AssetDatabase.SaveAssets();
-        var report=BuildPipeline.BuildPlayer(new[]{scenePath},"../builds/Windows/MetroPatrol.exe",
+        var report=BuildPipeline.BuildPlayer(new[]{scenePath},"../builds/Longxiangqiao/MetroPatrol.exe",
             BuildTarget.StandaloneWindows64,BuildOptions.None);
         if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("Windows build failed");
         Debug.Log("PATROL_BUILD_OK");

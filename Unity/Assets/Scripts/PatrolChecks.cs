@@ -1,0 +1,63 @@
+using UnityEngine;
+using System.IO;
+using System.Collections;
+using Phase=PatrolSession.Phase;
+
+public partial class MetroDemo
+{
+    static void Require(bool ok,string condition)
+    {
+        if(!ok)throw new System.Exception("Patrol smoke: "+condition);
+    }
+    IEnumerator Smoke()
+    {
+        yield return new WaitForSecondsRealtime(.55f);
+        yield return Capture("home");
+        chart=true;yield return Capture("map");chart=false;
+        library=true;yield return Capture("index");library=false;
+        for(int j=0;j<3;j++){
+            Home(j);Begin();
+            hall.crowd.Set(2);
+            view=0;yield return Capture("hall"+j);
+            for(int i=0;i<run.Count;i++){
+                view=i;
+                Observe();
+                Require(run.State==Phase.Driving,"premature observation");
+                hall.TogglePilot();
+                for(int n=0;n<2400 && hall.assisted;n++){
+                    hall.crowd.Tick(.025f,hall.rover.body.position);
+                    hall.Move(0,0,.025f);
+                    Require(hall.plan.Contact(hall.Position)==null,"crossed barrier");
+                    if(n%40==0)hall.rover.Scan(.1f);
+                }
+                Debug.Log($"PILOT {j}/{i} remaining={hall.Remaining:F2} location={hall.Position} {hall.blocked}");
+                Require(hall.Remaining<.32f,"route did not finish");
+                if(j==0)yield return Capture("view"+i);
+                Observe();
+                Require(run.State==Phase.Review,"cannot inspect");
+                bool right=Current.flag;
+                if(i==1){
+                    Choose(!right);
+                    Require(run.Errors==1,"retry");
+                    if(j==0)yield return Capture("retry");
+                }
+                if(j==1 && i==2)yield return Capture("ticket");
+                if(j==2 && i==2)yield return Capture("lift");
+                Choose(right);
+            }
+            Require(run.State==Phase.Finished && run.Completed==3,"completion");
+            if(j==0)yield return Capture("summary");
+        }
+        Debug.Log("PATROL_SMOKE_OK");
+        Application.Quit();
+    }
+    IEnumerator Capture(string name)
+    {
+        yield return new WaitForEndOfFrame();
+        var tex=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+        tex.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0);
+        File.WriteAllBytes(Path.Combine(Application.temporaryCachePath,name+".png"),tex.EncodeToPNG());
+        Debug.Log("Capture "+Application.temporaryCachePath);
+        Destroy(tex);
+    }
+}
