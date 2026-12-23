@@ -4,6 +4,9 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Training.unity
+    guid: 01db3313b2c32084d84ee465c4f3b5ba
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
