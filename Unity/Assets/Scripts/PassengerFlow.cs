@@ -130,6 +130,10 @@ public sealed class PassengerFlow
     {
         Density=density;VisibleCount=0;
         foreach(var p in people){
+            // Redistribute a newly selected stream before it moves, so agents
+            // returning from the sparse mode do not share the same start pose.
+            p.arc=((p.rank+.34f)/9*p.path.length+people.IndexOf(p)/9*1.43f)%p.path.length;
+            Pose(p,p.path.At(p.arc,out var heading),heading);
             bool show=density==2 || (density==1 && p.rank%3==0);
             p.root.gameObject.SetActive(show);
             if(show)VisibleCount++;

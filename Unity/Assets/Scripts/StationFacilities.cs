@@ -57,6 +57,10 @@ public sealed partial class Longxiangqiao
             Warning(a*8.6f,s*35.14f);
             Warning(lane,s*22.16f);
         }
+        // Restore the service branch between the main guiding strip and the accessible counter.
+        Tactile(1.18f,s*23.19f,2.02f,true);
+        Warning(2.18f,s*23.19f);
+        Warning(.2f,s*23.19f);
     }
 
     void Tactile(float x,float z,float length,bool across)
@@ -147,8 +151,9 @@ public sealed partial class Longxiangqiao
             kit.Box(Steel,a*2.785f,1.12f,s*11.18f,.092f,.078f,8.48f,Metal);
             kit.Box("63727B",a*2.785f,.232f,s*11.18f,.106f,.451f,8.48f,Metal);
             for(int i=0;i<=8;i++)kit.Rod(Steel,a*2.785f,.552f,s*(7+i*1.04f),.069f,1.11f);
-            kit.Box(Black,a*1.86f,.336f,s*15.364f,1.23f,.18f,.08f);
-            kit.Text(a==s?"↑":"×",a*1.86f,.343f,s*15.424f,.148f,s>0?180:0,a==s?Green:Red);
+            kit.Box(Steel,a*2.646f,.45f,s*15.364f,.215f,.9f,.298f,Metal);
+            kit.Box(Black,a*2.646f,.728f,s*15.522f,.184f,.213f,.02f);
+            kit.Text(a==1?"↑":"×",a*2.646f,.728f,s*15.538f,.148f,s>0?180:0,a==1?Green:Red);
         }
         for(int k=0;k<4;k++)kit.Box(Steel,0,.23f+k*.298f,s*7,5.59f,.052f,.052f,Metal);
         for(int k=-2;k<=2;k++)kit.Rod(Steel,k*1.32f,.55f,s*7,.06f,1.11f);

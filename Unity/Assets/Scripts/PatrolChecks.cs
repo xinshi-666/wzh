@@ -11,6 +11,7 @@ public partial class MetroDemo
     }
     IEnumerator Smoke()
     {
+        Application.logMessageReceived+=ExitFailedSmoke;
         yield return new WaitForSecondsRealtime(.55f);
         yield return Capture("home");
         chart=true;yield return Capture("map");chart=false;
@@ -21,20 +22,24 @@ public partial class MetroDemo
             view=0;yield return Capture("hall"+j);
             for(int i=0;i<run.Count;i++){
                 view=i;
-                Observe();
+                Observe();hint="";
                 Require(run.State==Phase.Driving,"premature observation");
                 hall.TogglePilot();
                 for(int n=0;n<2400 && hall.assisted;n++){
                     hall.crowd.Tick(.025f,hall.rover.body.position);
                     hall.Move(0,0,.025f);
+                    seconds+=.025f;
                     Require(hall.plan.Contact(hall.Position)==null,"crossed barrier");
                     if(n%40==0)hall.rover.Scan(.1f);
                 }
                 Debug.Log($"PILOT {j}/{i} remaining={hall.Remaining:F2} location={hall.Position} {hall.blocked}");
                 Require(hall.Remaining<.32f,"route did not finish");
+                hint="";
                 if(j==0)yield return Capture("view"+i);
                 Observe();
                 Require(run.State==Phase.Review,"cannot inspect");
+                if(j==1 && i==1)yield return Capture("service");
+                if(j==2 && i==0)yield return Capture("stairs");
                 bool right=Current.flag;
                 if(i==1){
                     Choose(!right);
@@ -48,8 +53,13 @@ public partial class MetroDemo
             Require(run.State==Phase.Finished && run.Completed==3,"completion");
             if(j==0)yield return Capture("summary");
         }
+        Application.logMessageReceived-=ExitFailedSmoke;
         Debug.Log("PATROL_SMOKE_OK");
         Application.Quit();
+    }
+    void ExitFailedSmoke(string message,string trace,LogType type)
+    {
+        if(type==LogType.Exception || type==LogType.Error)Application.Quit(1);
     }
     IEnumerator Capture(string name)
     {

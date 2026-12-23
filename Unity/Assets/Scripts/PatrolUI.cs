@@ -64,7 +64,8 @@ public partial class MetroDemo
         var old=GUI.matrix;
         GUI.matrix=Matrix4x4.TRS(new Vector3(xInset,yInset,0),Quaternion.identity,Vector3.one*screenScale);
         if(style==null)style=new GUIStyle(GUI.skin.label){font=font,wordWrap=true,padding=new RectOffset()};
-        if(paused)DrawPause();
+        if(touring)TourHUD();
+        else if(paused)DrawPause();
         else if(chart)DrawPlan();
         else if(library)DrawIndex();
         else{
@@ -106,7 +107,8 @@ public partial class MetroDemo
             if(selected)Label(458,y+15,30,"●",16,Accent);
             if(GUI.Button(rect,"",GUIStyle.none))Home(i);
         }
-        if(Button(80,606,416,"开始巡检       Enter",true,57))Begin();
+        if(Button(80,606,232,"开始巡检    Enter",true,57))Begin();
+        if(Button(325,606,171,"漫游展示    T",false,57))StartTour();
         if(Button(80,681,201,"全站平面图   M"))chart=true;
         if(Button(295,681,201,"知识索引   Tab"))library=true;
         Plate(1068,715,344,44);

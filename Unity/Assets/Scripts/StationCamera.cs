@@ -31,22 +31,33 @@ public sealed class StationCamera
     {
         var t=cam.transform;
         bool map=view==2 && !home && !inspect && !finish;
-        cam.cullingMask=map?~Cutaway:-1;
+        cam.cullingMask=map?~Cutaway:inspect || view==1 && !home && !finish ? ~(1<<PatrolRover.RoverLayer):-1;
         cam.orthographic=map;
         cam.fieldOfView=60;
         if(home || finish){
             var offset=new Vector3(1.75f,1.37f,2.29f);
             Vector3 look=bot.position+Vector3.up*.79f;
             Vector3 pos=home ? bot.position+(zone.side==-1?new Vector3(-1.33f,1.23f,-2.75f):
-                zone.side==1?new Vector3(1.03f,1.26f,2.93f):new Vector3(1.38f,1.17f,1.81f)):bot.TransformPoint(offset);
+                zone.side==1?new Vector3(1.03f,1.26f,2.93f):new Vector3(1.12f,1.19f,1.68f)):bot.TransformPoint(offset);
             t.position=home?pos:SafeEye(look,pos);
             t.LookAt(look);
-            if(home)t.Rotate(0,-13,0,Space.World);
+            t.Rotate(0,home?-13:-18,0,Space.World);
             cam.fieldOfView=home?47:50;
         }else if(inspect){
-            Vector3 focus=Plane(target.look)+Vector3.up*1.43f;
-            Vector3 botEye=bot.position+Vector3.up*1.44f;
-            t.position=botEye;
+            // Snapshot from a repeatable observation post. Hiding the rover here
+            // prevents its rotating sensor from blocking the lower half of the image.
+            Vector3 focus=Plane(target.look)+Vector3.up*1.46f;
+            t.position=Plane(target.stop)+Vector3.up*1.54f;
+            if(target.look.x>11)t.position-=Vector3.right*.41f;
+            if(target.look.y==-21 && target.look.x==0){
+                t.position+=Vector3.back*1.37f;
+                focus=new Vector3(.64f,1.53f,-22.3f);
+            }
+            if(target.look.y==14){
+                t.position+=Vector3.forward*1.61f;
+                focus.y=.99f;
+            }
+            if(target.look.x==-5)focus.y=2.7f;
             t.LookAt(focus);
             t.Rotate(0,-13,0,Space.World);
             cam.fieldOfView=61;
@@ -71,8 +82,9 @@ public sealed class StationCamera
         for(int i=1;i<=32;i++){
             Vector3 point=Vector3.Lerp(origin,ideal,i/32f);
             if(plan.Contact(new Vector2(point.x,point.z),.22f)!=null){
-                if(i<=10)return origin+Vector3.up*1.24f;
-                return Vector3.Lerp(origin,ideal,(i-1)/32f);
+                Vector3 shortened=Vector3.Lerp(origin,ideal,(i-1)/32f);
+                shortened.y=Mathf.Max(shortened.y,Mathf.Lerp(2.55f,2.14f,i/32f));
+                return shortened;
             }
         }
         return ideal;
@@ -85,7 +97,7 @@ public sealed class StationCamera
         // the floor itself avoids read/write feedback and reflection recursion.
         reflection.CopyFrom(cam);
         reflection.enabled=false;
-        reflection.cullingMask=~((1<<Floor)|(1<<Contacts));
+        reflection.cullingMask=cam.cullingMask&~((1<<Floor)|(1<<Contacts));
         reflection.targetTexture=mirror;reflection.allowMSAA=false;
         reflection.useOcclusionCulling=false;
         reflection.worldToCameraMatrix=cam.worldToCameraMatrix*Matrix4x4.Scale(new Vector3(1,-1,1));
@@ -95,6 +107,16 @@ public sealed class StationCamera
         bool old=GL.invertCulling;
         try{GL.invertCulling=!old;reflection.Render();}
         finally{GL.invertCulling=old;}
+    }
+    public void Showcase(Vector3 eye,Vector3 focus)
+    {
+        cam.cullingMask=-1;
+        cam.orthographic=false;
+        cam.fieldOfView=55;
+        cam.transform.position=eye;
+        cam.transform.LookAt(focus);
+        Shader.SetGlobalFloat(Weight,1);
+        Mirror();
     }
     public void Dispose()
     {

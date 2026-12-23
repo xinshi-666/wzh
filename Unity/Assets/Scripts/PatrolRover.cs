@@ -5,6 +5,7 @@ using static UnityEngine.PrimitiveType;
 // Generic demonstrator. No proprietary device drawings or kinematics are assumed.
 public sealed class PatrolRover
 {
+    public const int RoverLayer=12;
     public readonly Transform body;
     readonly Transform laser;
     readonly Transform[] wheels=new Transform[4];
@@ -65,6 +66,8 @@ public sealed class PatrolRover
         k.Part(laser,"Rotor",Black,0,0,0,.241f,.085f,.241f,Cylinder);
         k.Part(laser,"Cover",White,0,.052f,0,.257f,.035f,.257f,Cylinder);
         k.Part(laser,"Scanner",Green,0,0,.12f,.074f,.028f,.007f,Cube,Glow);
+        foreach(Transform t in body.GetComponentsInChildren<Transform>())
+            if(t.gameObject.layer!=Contacts)t.gameObject.layer=RoverLayer;
     }
 
     void Wheel(Transform t,string color,float offset,float w,float h)

@@ -33,6 +33,9 @@ public partial class MetroDemo : MonoBehaviour
         enabled=true;
         testing=Array.IndexOf(Environment.GetCommandLineArgs(),"-patrolSmoke")>=0;
         if(testing)StartCoroutine(Smoke());
+        else if(Array.IndexOf(Environment.GetCommandLineArgs(),"-patrolFilm")>=0){
+            testing=touring=true;StartCoroutine(RecordPreview());
+        }
     }
     void OnDestroy()
     {
@@ -66,6 +69,7 @@ public partial class MetroDemo : MonoBehaviour
     {
         if(testing)return;
         float dt=Mathf.Min(Time.deltaTime,.1f);
+        if(touring){TourTick(dt);return;}
         bool esc=Input.GetKeyDown(KeyCode.Escape);
         if(library){
             if(esc || Input.GetKeyDown(KeyCode.Tab))library=false;
@@ -81,6 +85,7 @@ public partial class MetroDemo : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.M)){chart=true;return;}
         if(Input.GetKeyDown(KeyCode.P))hall.crowd.Set((hall.crowd.Density+1)%3);
         if(Input.GetKeyDown(KeyCode.H)){Home(area);return;}
+        if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.T)){StartTour();return;}
         if(Input.GetKeyDown(KeyCode.R)){Begin();return;}
         hall.rover.Scan(dt);
         if(run.State!=Phase.Review)hall.crowd.Tick(dt,hall.rover.body.position);
@@ -106,6 +111,7 @@ public partial class MetroDemo : MonoBehaviour
 
     void LateUpdate()
     {
+        if(touring)return;
         hall.rig.Frame(hall.rover.body,hall.zone,Current,view,run.State==Phase.Ready,run.State==Phase.Review,run.State==Phase.Finished);
     }
 }
