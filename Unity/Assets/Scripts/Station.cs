@@ -7,6 +7,7 @@ public sealed class Station
     public readonly ConcoursePlan plan=new ConcoursePlan();
     public readonly HallKit kit;
     public readonly PatrolRover rover;
+    public readonly StationEvidence evidence;
     public readonly PassengerFlow crowd;
     public readonly StationCamera rig;
     public readonly List<Vector2> route=new List<Vector2>();
@@ -28,6 +29,7 @@ public sealed class Station
     {
         kit=new HallKit(parent,font);
         new Longxiangqiao(kit);
+        evidence=new StationEvidence(kit);
         rover=new PatrolRover(kit);
         crowd=new PassengerFlow(kit);
         rig=new StationCamera(plan);

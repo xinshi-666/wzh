@@ -57,7 +57,8 @@ public sealed class StationCamera
                 t.position+=Vector3.forward*1.61f;
                 focus.y=.99f;
             }
-            if(target.look.x==-5)focus.y=2.7f;
+            if(target.look.x==-5)focus=new Vector3(-6.02f,2.88f,-21.12f);
+            if(target.look.y==34)focus=new Vector3(5.66f,1.76f,33.72f);
             t.LookAt(focus);
             t.Rotate(0,-13,0,Space.World);
             cam.fieldOfView=61;

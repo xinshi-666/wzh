@@ -15,7 +15,7 @@ public partial class MetroDemo : MonoBehaviour
     int view,area;
     float seconds;
     readonly string[] views={"跟随","车载","俯视"};
-    Item Current => hall.zone.items[Mathf.Min(run.Completed,run.Count-1)];
+    Item Current => exam!=null?exam.set.At(area,Mathf.Min(run.Completed,run.Count-1)):hall.zone.items[Mathf.Min(run.Completed,run.Count-1)];
 
 
     void Start()
@@ -48,7 +48,7 @@ public partial class MetroDemo : MonoBehaviour
     }
     void Home(int zone)
     {
-        exam=null;area=zone;view=0;seconds=0;hint="";
+        exam=null;hall.evidence.Show(InspectionSet.Practice);area=zone;view=0;seconds=0;hint="";
         library=chart=paused=leaving=false;
         hall.Place(area);
         hall.rover.body.rotation=Quaternion.Euler(0,hall.zone.yaw+144,0);

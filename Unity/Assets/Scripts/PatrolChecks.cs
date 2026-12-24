@@ -101,7 +101,20 @@ public partial class MetroDemo
             Require(run.State==Phase.Finished && run.Completed==3,"completion");
             if(j==0)yield return Capture("summary");
         }
-        StartExam();
+        for(int mask=0;mask<512;mask++){
+            var variant=new InspectionSet(mask);
+            hall.evidence.Show(mask);
+            for(int z=0;z<3;z++){
+                var check=variant.Session(z);
+                check.Begin();
+                for(int k=0;k<3;k++){
+                    bool flag=hall.evidence.IsFault(z*3+k);
+                    Require(flag==variant.At(z,k).flag && check.Observe(k,.5f) && check.Submit(flag) && check.Errors==0,"scene scoring");
+                }
+            }
+        }
+        Debug.Log("SCENARIO_CHECKS_OK 512");
+        StartExamWith(new InspectionSet(0b100010101));
         for(int j=0;j<3;j++){
             for(int i=0;i<3;i++){
                 hall.TogglePilot();
@@ -111,6 +124,13 @@ public partial class MetroDemo
                 }
                 Observe();
                 Require(run.State==Phase.Review,"assessment arrival");
+                int slot=j*3+i;
+                Require(Current.flag==hall.evidence.IsFault(slot),"visible fault");
+                hall.evidence.Show(511);
+                yield return Capture("fault"+slot);
+                hall.evidence.Show(0);
+                yield return Capture("clear"+slot);
+                hall.evidence.Show(exam.set.mask);
                 if(i==2){
                     var pos=hall.Position;
                     OpenStudio();lab.Pose(hall.rig.cam,.1f);CloseStudio();
@@ -127,9 +147,11 @@ public partial class MetroDemo
         exam.Export(Application.temporaryCachePath);
         Require(File.ReadAllLines(exam.saved).Length==12,"CSV rows");
         StartExam();
-        Require(exam.rows.Count==0 && area==0,"reset");
+        Require(exam.rows.Count==0 && area==0 && exam.set.mask!=0b100010101,"reset");
         Home(0);
         Require(exam==null,"practice restored");
+        for(int idx=0;idx<9;idx++)
+            Require(hall.evidence.IsFault(idx)==ConcoursePlan.Zones[idx/3].items[idx%3].flag,"practice devices");
         Debug.Log("ASSESSMENT_OK");
         Home(2);hall.crowd.Set(1);
         StartLesson();TickLesson(4.05f);EndLesson();

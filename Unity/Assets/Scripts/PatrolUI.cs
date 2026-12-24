@@ -121,7 +121,7 @@ public partial class MetroDemo
         if(Button(1117,211,295,"客流观察    C"))StartWatch();
         Plate(1068,545,344,153);
         Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
-        Label(1090,595,302,"记录首次判断，完成九项后统一复盘",16,Soft);
+        Label(1090,595,302,"随机设备状态，完成九项后统一复盘",16,Soft);
         if(Button(1090,637,300,"全站考核    F",true))StartExam();
         Plate(1068,715,344,44);
         Label(1087,719,313,"P   "+hall.crowd.Mode+"       Esc   选项与退出",16,Paper);
@@ -188,11 +188,11 @@ public partial class MetroDemo
     void DrawReview()
     {
         Plate(45,106,507,580);
-        Label(83,143,409,$"模拟观察记录    /    点位  0{run.Completed+1}",18,Accent);
+        Label(83,143,409,exam==null?$"模拟观察记录    /    点位  0{run.Completed+1}":$"现场核对    /    第 {area*3+run.Completed+1} 项",18,Accent);
         Label(81,190,436,Current.title,32,Paper,56,true);
         Box(82,268,425,1,RGB("435962"));
         Label(82,284,424,Current.prompt,23,Paper,105);
-        Label(82,400,420,"根据这条记录，是否需要进一步复核？",18,Soft,44);
+        Label(82,400,420,exam==null?"根据这条记录，是否需要进一步复核？":"观察右侧现场，与左侧要求是否一致？",18,Soft,44);
         if(Button(82,462,430,"1     信息一致",false,53))Choose(false);
         else if(Button(82,526,430,"2     标为待复核",false,53))Choose(true);
         Label(82,590,433,guiding?"先阅读模拟记录，再对照示范判断。":exam!=null?"提交后不可修改，全部完成后显示依据":hint==""?"Tab   查阅知识索引":hint,16,hint==""?Soft:Warning,61);

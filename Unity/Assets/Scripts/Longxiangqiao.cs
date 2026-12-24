@@ -163,7 +163,7 @@ public sealed partial class Longxiangqiao
         float mid=(b.Post(b.Count)+b.Post(0))/2;
         Hanger(mid,z,s*e,6.33f,e>0?"进站    1 号线    ↑":"出口    "+b.Letter+"    西湖",
             e>0?"Entrance     Line 1":"Exit    West Lake",e>0);
-        kit.Text(e>0?"进站通道   /   Entry":"出站通道   /   Exit",mid,3.02f,z-s*e*.089f,.265f,s*e>0?0:180,White);
+        kit.Text(e>0?"进站通道   /   Entry":s<0?"C 口   西湖    West Lake":"出站通道   /   Exit",mid,3.02f,z-s*e*.089f,.265f,s*e>0?0:180,White);
     }
 
     void Desk(int s)
@@ -180,9 +180,9 @@ public sealed partial class Longxiangqiao
             kit.Rod(Steel,0,1.719f,z+a*1.21f,.045f,1.26f);
             kit.Text("客服中心   Service",0,2.534f,z+a*1.375f,.232f,a==1?180:0);
             kit.Box(Black,.64f,1.535f,z+a*1.268f,.93f,.55f,.093f);
-            bool fault=s<0 && a<0;
-            kit.Box(fault?"623431":"1D4659",.64f,1.535f,z+a*1.318f,.864f,.495f,.005f,Glow);
-            kit.Text(fault?"离线":"问询服务",.64f,1.55f,z+a*1.34f,.121f,a==1?180:0,fault?Yellow:White);
+            if(s<0 && a<0)continue;
+            kit.Box("1D4659",.64f,1.535f,z+a*1.318f,.864f,.495f,.005f,Glow);
+            kit.Text("问询服务",.64f,1.55f,z+a*1.34f,.121f,a==1?180:0,White);
         }
     }
 }

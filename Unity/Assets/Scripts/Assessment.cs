@@ -9,6 +9,8 @@ public partial class MetroDemo
 {
     sealed class Assessment
     {
+        public readonly InspectionSet set;
+        public Assessment(InspectionSet scenario){set=scenario;}
         public readonly List<(Item point,bool answer,int zone,string flow)> rows=new();
         public float metres,driveTime;
         public int Correct => rows.FindAll(r=>r.answer==r.point.flag).Count;
@@ -19,11 +21,11 @@ public partial class MetroDemo
             if(saved!=null)return;
             Directory.CreateDirectory(folder);
             string path=Path.Combine(folder,"Patrol-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".csv");
-            var csv=new StringBuilder("模拟区域,点位,提交时模拟客流,观察记录,首次判断,参考判断,判定,依据\r\n");
+            var csv=new StringBuilder("模拟区域,点位,提交时模拟客流,核对要求,首次判断,参考判断,判定,依据,场次编号\r\n");
             foreach(var r in rows){
                 var t=r.point;
                 string[] cells={Zones[r.zone].title,t.title,r.flow,t.prompt,Verdict(r.answer),
-                    Verdict(t.flag),r.answer==t.flag?"正确":"误判",t.reason};
+                    Verdict(t.flag),r.answer==t.flag?"正确":"误判",t.reason,"LX-"+set.Code};
                 csv.AppendLine(string.Join(",",Array.ConvertAll(cells,c=>"\""+c.Replace("\"","\"\"")+"\"")));
             }
             csv.AppendLine("正确数,总点数,行驶距离(m),驾驶阶段(s)");
@@ -50,9 +52,14 @@ public partial class MetroDemo
         }
     }
     bool MoreZones => area+1<Zones.Length;
-    void StartExam(){
+    int previousSet=-1;
+    void StartExam(){StartExamWith(InspectionSet.Draw(previousSet));}
+    void StartExamWith(InspectionSet scenario){
         Home(0);
-        exam=new Assessment();
+        exam=new Assessment(scenario);
+        previousSet=scenario.mask;
+        hall.evidence.Show(scenario.mask);
+        run=scenario.Session(area);
         run.Begin();
         hall.Place(0);
     }
@@ -61,6 +68,8 @@ public partial class MetroDemo
         var ongoing=exam;
         Home(area+1);
         exam=ongoing;
+        hall.evidence.Show(exam.set.mask);
+        run=exam.set.Session(area);
         hall.Place(area);
         run.Begin();
     }
