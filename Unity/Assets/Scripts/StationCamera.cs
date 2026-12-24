@@ -109,6 +109,17 @@ public sealed class StationCamera
         try{GL.invertCulling=!old;reflection.Render();}
         finally{GL.invertCulling=old;}
     }
+    // Simulated pan/tilt and zoom at the robot's optical head. No HUD or scan mesh.
+    public void FrameEvent(Vector3 eye,HallEvent item){
+        cam.cullingMask=~((1<<PatrolRover.RoverLayer)|(1<<14));
+        cam.orthographic=false;
+        cam.transform.position=eye;
+        cam.transform.LookAt(item.Focus);
+        float distance=Vector3.Distance(eye,item.Focus);
+        cam.fieldOfView=Mathf.Clamp(2*Mathf.Atan2(item.FrameSize,distance)*Mathf.Rad2Deg,19,103);
+        Shader.SetGlobalFloat(Weight,1);
+        Mirror();
+    }
     public void Showcase(Vector3 eye,Vector3 focus)
     {
         cam.cullingMask=-1;

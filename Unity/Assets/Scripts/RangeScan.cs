@@ -163,11 +163,18 @@ public partial class MetroDemo
     bool scanning=true;
     float nextScan;
     void UpdateScan(){
-        if(!scanning || run.State!=PatrolSession.Phase.Driving || inStudio || touring || watch || guiding){
-            scan.Hide();nextScan=0;return;
+        if(!scanning || run.State!=PatrolSession.Phase.Driving || inStudio || touring || watch || guiding ||
+           paused || chart || library || fileView!=FileView.Closed){
+            scan.Hide();nextScan=0;lastSample=-1;tracking=0;return;
         }
         if(Time.unscaledTime>=nextScan){
-            scan.Sample(hall);nextScan=Time.unscaledTime+.08f;
+            scan.Sample(hall);
+            float now=Time.unscaledTime;
+            if(hall.sceneEvent.Active){
+                if(now-lastSample>.3f)tracking=0;
+                CheckEvent(lastSample<0?0:now-lastSample);
+            }
+            lastSample=now;nextScan=now+.08f;
         }
         scan.Project(hall);
     }
@@ -202,6 +209,6 @@ public partial class MetroDemo
         Box(center.x-4,center.y-4,8,8,Paper);
         int k=scan.nearest;
         Center(1136,418,270,33,scan.hits[k]==null?"范围内无目标":$"最近  {scan.hits[k]}    {scan.distances[k]:F2} m",18,scan.Ink(k),true);
-        Center(1134,453,274,31,"青  设施     黄  乘客     红  近距",15,Soft);
+        Center(1134,453,274,31,"青 设施   黄 乘客   红 近距   粉 事件",14,Soft);
     }
 }

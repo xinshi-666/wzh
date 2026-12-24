@@ -27,6 +27,11 @@ public partial class MetroDemo
             var r=b.area;
             Area(r.center.x,r.center.y,r.width,r.height,RGB("10222E"));
         }
+        if(eventRow!=null){
+            Vector2 marker=Point(new Vector2(eventRow.targetX,eventRow.targetZ));
+            Box(marker.x-7,marker.y-7,14,14,RangeScan.Signal);
+            if(full)Label(635,469,500,"粉色方块   "+eventRow.device+"    /    "+(eventRow.Submitted?"已模拟上报":"草稿"),17,RangeScan.Signal);
+        }
         foreach(var b in Banks){
             int s=b.side;
             for(int i=0;i<b.Count;i++){

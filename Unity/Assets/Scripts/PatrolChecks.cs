@@ -84,6 +84,7 @@ public partial class MetroDemo
         }
         Home(0);
         Debug.Log("EVENT_SIGHT_OK 3");
+        eventMode=0;
         Require(hall.crowd.CheckFooting(),"stair clearance and turn continuity");
         Debug.Log("FOOTING_OK");
         var stream=hall.crowd;
@@ -295,6 +296,8 @@ public partial class MetroDemo
         for(int idx=0;idx<9;idx++)
             Require(hall.evidence.IsFault(idx)==ConcoursePlan.Zones[idx/3].items[idx%3].flag,"practice devices");
         Debug.Log("ASSESSMENT_OK");
+        yield return TestEvents();
+        eventMode=2;
         Home(2);hall.crowd.Set(1);
         StartLesson();TickLesson(4.05f);EndLesson();
         Require(area==2 && !inStudio && hall.crowd.Density==1,"cancel lesson");
@@ -306,6 +309,77 @@ public partial class MetroDemo
         Application.logMessageReceived-=ExitFailedSmoke;
         Debug.Log("PATROL_SMOKE_OK");
         Application.Quit();
+    }
+    IEnumerator TestEvents(){
+        int before=incidents.Read(out _).Count;
+        hall.crowd.Set(2);
+        for(int z=0;z<3;z++){
+            Home(z);eventMode=z==1?1:2;
+            Begin();
+            var target=hall.sceneEvent;
+            Require(target.Index==z && eventRow==null,"fresh deployment");
+            scanning=false;
+            for(int i=0;i<8;i++){scan.Sample(hall);CheckEvent(.1f);}
+            Require(tracking==0 && eventRow==null,"scanner off");
+            scanning=true;
+            for(int i=0;i<36;i++){
+                target.Tick(.1f);
+                hall.crowd.Tick(.1f,hall.rover.body.position);
+                scan.Sample(hall);CheckEvent(.1f);
+                if(i==2)Require(eventRow==null,"no instant alert");
+            }
+            Require(eventRow!=null && eventRow.scene && thumbnail && eventRow.Submitted==(eventMode==2),"detected "+z);
+            Require(eventRow.device==target.Target.label && eventRow.range>0 &&
+                eventRow.targetX==target.Center.x && eventRow.targetZ==target.Center.y,"target metadata");
+            yield return Capture("alert"+z);
+            EventAction();
+            Require(fileView==FileView.Detail && photo && photo.width==1280 && photo.height==720,"photo detail");
+            File.WriteAllBytes(Path.Combine(Application.temporaryCachePath,"event"+z+".png"),incidents.Image(incident));
+            if(!incident.Submitted){
+                CloseFiles();ListFiles();OpenFile(records.Find(x=>x.id==eventRow.id));
+                SubmitPhoto();
+            }
+            Require(eventRow.Submitted && eventRow.receipt.Contains(target.Target.label),"event receipt");
+            yield return Capture("evidence"+z);
+            CloseFiles();
+            for(int n=0;n<15;n++)CheckEvent(.1f);
+            Require(incidents.Read(out _).Count==before+z+1 && run.Completed==0,"one per deployment");
+            hall.TogglePilot();
+            for(int n=0;n<2400 && hall.assisted;n++){
+                hall.crowd.Tick(.025f,hall.rover.body.position);
+                hall.Move(0,0,.025f);
+            }
+            Require(hall.Remaining<.32f,"pilot with event");
+            Observe();TakePhoto();
+            Require(!incident.scene && incident.device==Current.title,"device capture after event");
+            CloseFiles();
+        }
+        Home(0);
+        Require(!hall.sceneEvent.Active && eventRow==null,"event cleanup");
+        Debug.Log("EVENT_REPORT_OK 3");
+        // Exercise the actual LateUpdate scan clock while the assisted rover moves.
+        eventMode=2;hall.crowd.Set(1);
+        StartExamWith(new InspectionSet(0x115,0x101));
+        for(int z=0;z<3;z++){
+            Require(area==z && hall.sceneEvent.Index==z && eventRow==null,"transfer event");
+            hall.TogglePilot();
+            float limit=Time.realtimeSinceStartup+7;
+            while(eventRow==null && Time.realtimeSinceStartup<limit){
+                float dt=Mathf.Min(.1f,Time.deltaTime);
+                hall.sceneEvent.Tick(dt);
+                hall.rover.Scan(dt);
+                hall.crowd.Tick(dt,hall.rover.body.position);
+                hall.Move(0,0,dt);
+                yield return null;
+            }
+            Require(eventRow!=null && eventRow.Submitted && eventRow.exercise.EndsWith("115-101"),"moving capture "+z);
+            Require(exam.rows.Count==0 && exam.set.State(0)==2,"event preserves scoring");
+            File.WriteAllBytes(Path.Combine(Application.temporaryCachePath,"moving"+z+".png"),incidents.Image(eventRow));
+            if(MoreZones)ContinueExam();
+        }
+        Require(incidents.Read(out _).Count==before+6,"one capture per exam zone");
+        Home(0);
+        Debug.Log("EVENT_DRIVE_OK 3");
     }
     void ExitFailedSmoke(string message,string trace,LogType type)
     {

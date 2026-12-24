@@ -12,6 +12,8 @@ public sealed class IncidentLog
     {
         public string id, captured, zone, device, exercise, crowd, category, notes;
         public float x,z,distance;
+        public bool scene;
+        public float targetX,targetZ;
         public string nearest;
         public float range;
         [NonSerialized] public string receipt;

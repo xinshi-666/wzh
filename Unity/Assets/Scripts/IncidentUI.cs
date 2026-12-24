@@ -41,30 +41,46 @@ public partial class MetroDemo
             if(Input.GetKeyDown(KeyCode.RightArrow) && (page+1)*7<records.Count)page++;
         }
     }
-    void TakePhoto(){
-        if(run.State!=Phase.Review || guiding)return;
+    Texture2D CaptureEvidence(bool scene){
         var cam=hall.rig.cam;
         var target=RenderTexture.GetTemporary(1280,720,24,RenderTextureFormat.ARGB32);
         var old=cam.targetTexture;
         var active=RenderTexture.active;
         Texture2D shot=null;
         try{
-            // Use the fixed inspection camera. Render the device without the HUD,
-            // scan overlay, or anything outside the Unity scene.
             scan.Hide();
-            hall.rig.Frame(hall.rover.body,hall.zone,Current,view,false,true,false);
-            cam.transform.Rotate(0,13,0,Space.World);
             cam.targetTexture=target;
+            if(scene)hall.rig.FrameEvent(hall.rover.head.position,hall.sceneEvent);
+            else{
+                hall.rig.Frame(hall.rover.body,hall.zone,Current,view,false,true,false);
+                cam.transform.Rotate(0,13,0,Space.World);
+            }
             cam.Render();
             RenderTexture.active=target;
             shot=new Texture2D(1280,720,TextureFormat.RGB24,false);
             shot.ReadPixels(new Rect(0,0,1280,720),0,0,false);
             shot.Apply(false);
+            return shot;
+        }catch{
+            if(shot)Destroy(shot);
+            throw;
+        }finally{
+            cam.targetTexture=old;RenderTexture.active=active;
+            RenderTexture.ReleaseTemporary(target);
+            hall.rig.Frame(hall.rover.body,hall.zone,Current,view,false,!scene,false);
+        }
+    }
+    string Exercise=>exam==null?"单区练习":"全站考核 LX-"+exam.set.Code;
+    void TakePhoto(){
+        if(run.State!=Phase.Review || guiding)return;
+        Texture2D shot=null;
+        try{
+            shot=CaptureEvidence(false);
             if(fileView!=FileView.Preview){
                 category=0;
                 incident=new IncidentLog.Record{
                     zone=hall.zone.title,device=Current.title,notes="",
-                    exercise=exam==null?"单区练习":"全站考核 LX-"+exam.set.Code,
+                    exercise=Exercise,
                     x=hall.Position.x,z=hall.Position.y,distance=hall.Remaining,
                     crowd=hall.crowd.Mode
                 };
@@ -80,10 +96,6 @@ public partial class MetroDemo
             if(shot)Destroy(shot);
             hint=fileMessage="拍照失败，请重试。";
             Debug.LogWarning(e.Message);
-        }finally{
-            cam.targetTexture=old;RenderTexture.active=active;
-            RenderTexture.ReleaseTemporary(target);
-            hall.rig.Frame(hall.rover.body,hall.zone,Current,view,false,true,false);
         }
     }
     void SavePhoto(bool submit){
@@ -104,7 +116,8 @@ public partial class MetroDemo
         try{
             incidents.Submit(incident);
             fileMessage="本机已生成回执，未发送至运营单位。";
-            if(!fromList)hint="已模拟上报，请继续选择 1 或 2 完成判断。";
+            if(eventRow!=null && incident.id==eventRow.id)eventRow=incident;
+            if(!fromList && !incident.scene)hint="已模拟上报，请继续选择 1 或 2 完成判断。";
         }catch(Exception e){
             Debug.LogWarning(e.Message);fileMessage="提交失败，草稿保留。请检查照片与文件权限。";
         }
@@ -152,7 +165,9 @@ public partial class MetroDemo
         GUI.DrawTexture(new Rect(94,156,752,423),photo,ScaleMode.ScaleToFit);
         if(GUI.Button(new Rect(94,156,752,423),"",GUIStyle.none))zoomPhoto=true;
         Label(94,593,775,$"{incident.captured}     ·     {incident.crowd}     ·     {incident.exercise}",18,Soft);
-        Label(94,630,775,$"机器人 X {incident.x:F2}   Z {incident.z:F2} m      距点位 {incident.distance:F2} m     最近回波 {incident.nearest} {incident.range:F2} m",17,Soft);
+        if(incident.scene)
+            Label(94,630,775,$"目标 X {incident.targetX:F2}   Z {incident.targetZ:F2} m     中心距 {incident.distance:F2} m     目标回波 {incident.range:F2} m",17,Soft);
+        else Label(94,630,775,$"机器人 X {incident.x:F2}   Z {incident.z:F2} m      距点位 {incident.distance:F2} m     最近回波 {incident.nearest} {incident.range:F2} m",17,Soft);
         Label(94,684,760,fileMessage!=""?fileMessage:"点击照片放大。只保存在本机，记录与考核判断分开。",17,Accent,48);
         Label(892,145,445,incident.zone,18,Accent);
         Label(890,190,471,incident.device,28,Paper,48,true);
@@ -176,7 +191,7 @@ public partial class MetroDemo
                 string[] lines=incident.receipt.Split('\n');
                 if(lines.Length>1)Label(892,573,449,"提交时间    "+lines[1].Trim(),17,Soft);
             }else if(Button(892,543,454,"模拟上报",true))SubmitPhoto();
-            if(Button(892,663,454,fromList?"返回记录列表":"返回现场判断",true,56))BackFile();
+            if(Button(892,663,454,fromList?"返回记录列表":incident.scene?"返回巡检":"返回现场判断",true,56))BackFile();
         }
     }
     void ListUI(){
@@ -184,7 +199,7 @@ public partial class MetroDemo
         if(Button(1162,73,183,"返回    Esc")){CloseFiles();return;}
         if(Directory.Exists(incidents.folder) && Button(953,73,187,"打开本地目录"))
             Application.OpenURL(new Uri(incidents.folder).AbsoluteUri);
-        Label(96,150,293,"采集时间",17,Soft);Label(373,150,510,"所在区域及设备",17,Soft);
+        Label(96,150,293,"采集时间",17,Soft);Label(373,150,510,"所在区域及对象",17,Soft);
         Label(844,150,168,"分类",17,Soft);Label(1024,150,175,"本地状态",17,Soft);
         if(records.Count==0)Center(130,341,1180,80,"暂无记录。在点位按 E 观察，再按 K 拍照。",22,Soft);
         for(int i=0;i<7 && page*7+i<records.Count;i++){

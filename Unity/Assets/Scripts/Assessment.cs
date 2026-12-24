@@ -61,7 +61,7 @@ public partial class MetroDemo
         hall.evidence.Show(scenario);
         run=scenario.Session(area);
         run.Begin();
-        hall.Place(0);Speak(2);
+        hall.Place(0);DeployEvent();Speak(2);
     }
     void ContinueExam(){
         if(!MoreZones)return;
@@ -70,7 +70,7 @@ public partial class MetroDemo
         exam=ongoing;
         hall.evidence.Show(exam.set);
         run=exam.set.Session(area);
-        hall.Place(area);
+        hall.Place(area);DeployEvent();
         run.Begin();
     }
     void SaveExam(){

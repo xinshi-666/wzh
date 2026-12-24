@@ -118,6 +118,7 @@ public partial class MetroDemo
         if(Button(1117,211,295,"客流观察    C"))StartWatch();
         if(Button(1117,270,295,"异常记录    U"))ListFiles();
         if(Button(1117,329,295,"异常对照    J"))CompareAt(area*3,2);
+        EventSettings();
         Plate(1068,545,344,153);
         Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
         Label(1090,595,302,"随机设备状态，完成九项后统一复盘",16,Soft);
@@ -137,6 +138,7 @@ public partial class MetroDemo
         Plate(1130,86,282,44);
         Label(1148,90,254,$"{hall.crowd.Mode}    /    {Mathf.Abs(hall.speed):F1} m/s",17,Paper);
         Radar();
+        EventPanel();
         if(view!=2 && (!scanning || guiding))MiniMap();
         bool near=hall.Remaining<=1.5f;
         string msg=guiding?(hall.blocked!=""?hall.blocked:"正在前往    /    "+Current.title):hall.blocked!=""?hall.blocked:hint!=""?hint:hall.assisted?"辅助行驶中    G 暂停":near?"已进入观察范围":"按 G 辅助行驶，或手动靠近目标";

@@ -47,21 +47,21 @@ public partial class MetroDemo : MonoBehaviour
     }
     void OnDestroy()
     {
-        FreePhoto();scan?.Dispose();
+        ResetEvent();FreePhoto();scan?.Dispose();
         if(hall!=null){hall.rig.Dispose();hall.kit.Release();}
         if(chime)Destroy(chime);
         if(font)Destroy(font);
     }
     void Home(int zone)
     {
-        nextScan=0;recap=-1;retryNote="";narrator.Stop();cue=-1;
+        ResetEvent();nextScan=0;recap=-1;retryNote="";narrator.Stop();cue=-1;
         exam=null;hall.evidence.Show(InspectionSet.Practice);area=zone;view=0;seconds=0;hint="";
         library=chart=paused=leaving=false;
         hall.Place(area);
         hall.rover.body.rotation=Quaternion.Euler(0,hall.zone.yaw+144,0);
         run=hall.zone.Session();
     }
-    void Begin(){Home(area);hall.Place(area);run.Begin();Speak(0);}
+    void Begin(){Home(area);hall.Place(area);DeployEvent();run.Begin();Speak(0);}
     void Observe()
     {
         if(run.Observe(run.Completed,hall.Remaining)){
@@ -118,6 +118,7 @@ public partial class MetroDemo : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.M)){chart=true;return;}
         if(Input.GetKeyDown(KeyCode.P))hall.crowd.Set((hall.crowd.Density+1)%3);
         if(Input.GetKeyDown(KeyCode.H)){if(Unsaved)ConfirmLeave(false);else Home(area);return;}
+        if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.N)){eventMode=(eventMode+1)%3;return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.C)){StartWatch();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.T)){StartTour();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.Y)){StartLesson();return;}
@@ -141,6 +142,8 @@ public partial class MetroDemo : MonoBehaviour
             else if(Input.GetKeyDown(KeyCode.Alpha2))Choose(true);
             return;
         }
+        if(Input.GetKeyDown(KeyCode.K) && (eventRow!=null || eventError)){EventAction();return;}
+        if(hall.sceneEvent.Active)hall.sceneEvent.Tick(dt);
         seconds+=dt;
         if(Input.GetKeyDown(KeyCode.L)){scanning=!scanning;nextScan=0;}
         if(Input.GetKeyDown(KeyCode.V))view=(view+1)%3;
