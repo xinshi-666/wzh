@@ -58,7 +58,7 @@ public partial class MetroDemo
         Home(0);
         exam=new Assessment(scenario);
         previousSet=scenario.mask;
-        hall.evidence.Show(scenario.mask);
+        hall.evidence.Show(scenario);
         run=scenario.Session(area);
         run.Begin();
         hall.Place(0);Speak(2);
@@ -68,7 +68,7 @@ public partial class MetroDemo
         var ongoing=exam;
         Home(area+1);
         exam=ongoing;
-        hall.evidence.Show(exam.set.mask);
+        hall.evidence.Show(exam.set);
         run=exam.set.Session(area);
         hall.Place(area);
         run.Begin();

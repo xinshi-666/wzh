@@ -170,7 +170,19 @@ public partial class MetroDemo
             }
         }
         Debug.Log("SCENARIO_CHECKS_OK 512");
-        StartExamWith(new InspectionSet(0b100010101));
+        for(int bits=1;bits<512;bits++){
+            var mixed=InspectionSet.Draw(bits);
+            Require(mixed.mask!=bits && mixed.mask!=InspectionSet.Practice &&
+                mixed.alternate!=0 && mixed.alternate!=mixed.mask,"random mix");
+            var set=new InspectionSet(bits,bits);
+            hall.evidence.Show(set);
+            for(int i=0;i<9;i++){
+                int expected=(bits&(1<<i))==0?0:2;
+                Require(hall.evidence.VisibleState(i)==expected && set.At(i/3,i%3).flag==(expected!=0),"alternate state");
+            }
+        }
+        Debug.Log("ALTERNATE_CHECKS_OK 511");
+        StartExamWith(new InspectionSet(0b100010101,0b100000001));
         for(int j=0;j<3;j++){
             for(int i=0;i<3;i++){
                 hall.TogglePilot();
@@ -181,17 +193,20 @@ public partial class MetroDemo
                 Observe();
                 Require(run.State==Phase.Review,"assessment arrival");
                 int slot=j*3+i;
-                Require(Current.flag==hall.evidence.IsFault(slot),"visible fault");
+                Require(exam.set.State(slot)==hall.evidence.VisibleState(slot),"visible fault");
                 if(slot==0){
                     TakePhoto();SavePhoto(true);
+                    Require(incident.exercise.EndsWith("LX-115-101"),"incident scenario");
                     Require(incident.Submitted && exam.rows.Count==0 && run.State==Phase.Review,"report independent of score");
                     CloseFiles();
                 }
+                hall.evidence.Show(new InspectionSet(511,511));
+                yield return Capture("variant"+slot);
                 hall.evidence.Show(511);
                 yield return Capture("fault"+slot);
                 hall.evidence.Show(0);
                 yield return Capture("clear"+slot);
-                hall.evidence.Show(exam.set.mask);
+                hall.evidence.Show(exam.set);
                 if(i==2){
                     var pos=hall.Position;
                     OpenStudio();lab.Pose(hall.rig.cam,.1f);CloseStudio();
@@ -220,7 +235,9 @@ public partial class MetroDemo
         Require(recap==-1 && mastered==3 && repeated==3 && exam.Correct==6 && exam.rows.Count==9,"immutable result");
         Debug.Log("RECAP_CHECKS_OK");
         exam.Export(Application.temporaryCachePath);
-        Require(File.ReadAllLines(exam.saved).Length==12,"CSV rows");
+        var lines=File.ReadAllLines(exam.saved);
+        Require(lines.Length==12 && lines[1].Contains("A12") && lines[9].Contains("无显示"),"CSV rows");
+        for(int row=1;row<=9;row++)Require(lines[row].Contains("LX-115-101"),"CSV scenario");
         StartExam();
         Require(exam.rows.Count==0 && area==0 && exam.set.mask!=0b100010101,"reset");
         Home(0);
