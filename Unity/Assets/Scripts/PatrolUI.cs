@@ -7,13 +7,6 @@ public partial class MetroDemo
 {
     static readonly Color Night=new Color(.026f,.075f,.118f,.94f), Paper=RGB("F1F5F7"),
         Accent=RGB("59E3CC"), Soft=RGB("BBCDD3"), Warning=RGB("FFD17D"), LineOne=RGB("D72550");
-    static readonly string[,] Entries={
-        {"车站  /  分区与客流","A、B 同侧，C、D 同侧，两端非付费区不贯通。切换任务代表重新部署机器人。"},
-        {"分类  /  轮式与足式","轮式平台以轮驱动，足式平台交替落脚。示意机器人只在本层的可通行范围活动。"},
-        {"原理  /  观察视野","跟随镜头可看清车身与障碍物的位置。切换到车载镜头后，可检查低视点下的遮挡。"},
-        {"案例  /  信息屏离线","内容还在显示不等于数据仍在更新。观察时间戳，再判断现有信息能否支持结论。"},
-        {"操作  /  安全让行","W、S 前进与后退，A、D 转向。G 启停辅助行驶。请留意行人、柱体与楼梯边界。"}
-    };
     float screenScale,xInset,yInset;
     GUIStyle style;
     void Box(float x,float y,float w,float h,Color color)
@@ -232,43 +225,5 @@ public partial class MetroDemo
         if(Button(535,407,366,exam!=null?"退出考核":"返回区域选择")){if(Unsaved)ConfirmLeave(false);else Home(area);}
         if(Button(535,471,366,"退出程序"))Application.Quit();
         VoiceButton();
-    }
-    void DrawIndex()
-    {
-        Blank();Plate(211,39,1018,735);Label(252,66,420,"知识索引",32,Accent,52,true);
-        if(Button(762,69,210,"查看机器人结构")){OpenStudio();return;}
-        if(Button(1006,69,180,"返回    Esc"))library=false;
-        Label(254,139,103,"检索",19,Paper);
-        var input=new GUIStyle(GUI.skin.textField){font=font,fontSize=22,padding=new RectOffset(12,12,4,4)};
-        search=GUI.TextField(new Rect(337,134,635,43),search,32,input);
-        if(Button(1006,132,180,"清空"))search="";
-        int n=0;
-        for(int i=0;i<Entries.GetLength(0);i++){
-            if(!(Entries[i,0]+Entries[i,1]).Contains(search.Trim()))continue;
-            float y=197+n++*109;
-            Box(252,y,934,1,RGB("3E545F"));
-            Label(253,y+7,751,Entries[i,0],20,Accent);
-            Label(253,y+42,759,Entries[i,1],18,Paper,57);
-            Diagram(1050,y+16,i);
-        }
-        if(n==0)Label(253,258,795,"无匹配条目。试试“分区”“轮式”或“离线”。");
-    }
-    void Diagram(float x,float y,int i)
-    {
-        Box(x,y,125,78,RGB("213C4B"));
-        if(i==0) {
-            for(int j=0;j<3;j++)Box(x+17+31*j,y+13,28,51,j==1?Accent:Soft);
-        }else if(i==1) {
-            Box(x+22,y+31,81,19,Paper);
-            Box(x+58,y+16,10,20,Accent);Box(x+47,y+10,32,10,Accent);
-            Box(x+31,y+48,17,15,Accent);Box(x+76,y+48,17,15,Accent);
-        }else if(i==2) {
-            for(int j=0;j<5;j++)Box(x+26+15*j,y+33-5*j,10,10+j*10,Accent);
-        }else if(i==3) {
-            Box(x+26,y+15,73,48,Night);Center(x+26,y+15,73,48,"!",26,Warning,true);
-        }else{
-            Box(x+24,y+38,75,3,Accent);
-            for(int j=0;j<3;j++)Box(x+19+36*j,y+32,14,14,j==1?Warning:Accent);
-        }
     }
 }

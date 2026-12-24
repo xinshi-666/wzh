@@ -68,6 +68,17 @@ public partial class MetroDemo
         Require(!watch && stream.Density==1,"return from observation");
         chart=true;yield return Capture("map");chart=false;
         library=true;yield return Capture("index");
+        Require(matches.Count==12,"topic count");
+        search="雷达 lidar";FindTopics();
+        Require(selected==4 && matches.Count==1,"multiple keywords and case");
+        yield return Capture("knowledge");
+        search="常州地铁车辆检修";FindTopics();
+        Require(selected==7,"case by name");
+        search="不存在的资料";FindTopics();
+        Require(selected==-1 && matches.Count==0,"empty search");
+        search="";group=4;FindTopics();Require(matches.Count==3,"category");
+        group=0;FindTopics();previousQuery="";
+        Debug.Log("INDEX_CHECKS_OK");
         OpenStudio();
         var initial=hall.rover.body.position;
         for(int part=0;part<4;part++){
