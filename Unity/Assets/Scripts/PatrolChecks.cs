@@ -14,6 +14,17 @@ public partial class MetroDemo
         Application.logMessageReceived+=ExitFailedSmoke;
         yield return new WaitForSecondsRealtime(.55f);
         yield return Capture("home");
+        var sensorPoint=new Vector2(9,28);
+        var targets=new[]{new Vector2(10,28),new Vector2(11.5f,28)};
+        float distance=RangeScan.Measure(hall.plan,sensorPoint,Vector2.right,targets,0,out var label);
+        Require(label=="售票机" && Mathf.Abs(distance-1.87f)<.002f,"scanner fixed return");
+        distance=RangeScan.Measure(hall.plan,sensorPoint,Vector2.right,targets,2,out label);
+        Require(label=="乘客" && Mathf.Abs(distance-.73f)<.002f,"scanner first return");
+        distance=RangeScan.Measure(hall.plan,new Vector2(10,10),Vector2.right,targets,0,out label);
+        Require(label=="站厅边界" && Mathf.Abs(distance-1.86f)<.002f,"scanner wall");
+        distance=RangeScan.Measure(hall.plan,new Vector2(-6,8),Vector2.up,targets,0,out label);
+        Require(label==null && distance==6,"scanner max range");
+        Debug.Log("RANGE_SCAN_OK");
         Require(hall.crowd.CheckFooting(),"stair clearance and turn continuity");
         Debug.Log("FOOTING_OK");
         var stream=hall.crowd;
@@ -67,7 +78,8 @@ public partial class MetroDemo
         for(int j=0;j<3;j++){
             Home(j);Begin();
             hall.crowd.Set(2);
-            view=0;yield return Capture("hall"+j);
+            view=0;scan.Sample(hall);yield return Capture("hall"+j);
+            if(j==0){view=2;yield return Capture("scanTop");view=0;}
             for(int i=0;i<run.Count;i++){
                 view=i;
                 Observe();hint="";

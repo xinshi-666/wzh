@@ -138,7 +138,8 @@ public partial class MetroDemo
         for(int j=0;j<run.Count;j++)Box(28+j*132,230,129,4,j<i?Accent:j==i?Warning:RGB("415768"));
         Plate(1130,86,282,44);
         Label(1148,90,254,$"{hall.crowd.Mode}    /    {Mathf.Abs(hall.speed):F1} m/s",17,Paper);
-        if(view!=2)MiniMap();
+        Radar();
+        if(view!=2 && (!scanning || guiding))MiniMap();
         bool near=hall.Remaining<=1.5f;
         string msg=guiding?(hall.blocked!=""?hall.blocked:"正在前往    /    "+Current.title):hall.blocked!=""?hall.blocked:hint!=""?hint:hall.assisted?"辅助行驶中    G 暂停":near?"已进入观察范围":"按 G 辅助行驶，或手动靠近目标";
         if(near && !guiding){

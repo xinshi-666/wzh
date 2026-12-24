@@ -98,7 +98,7 @@ public sealed class StationCamera
         // the floor itself avoids read/write feedback and reflection recursion.
         reflection.CopyFrom(cam);
         reflection.enabled=false;
-        reflection.cullingMask=cam.cullingMask&~((1<<Floor)|(1<<Contacts));
+        reflection.cullingMask=cam.cullingMask&~((1<<Floor)|(1<<Contacts)|(1<<14));
         reflection.targetTexture=mirror;reflection.allowMSAA=false;
         reflection.useOcclusionCulling=false;
         reflection.worldToCameraMatrix=cam.worldToCameraMatrix*Matrix4x4.Scale(new Vector3(1,-1,1));

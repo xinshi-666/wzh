@@ -24,6 +24,7 @@ public partial class MetroDemo : MonoBehaviour
         Application.targetFrameRate=60;
         font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","DengXian","SimHei","Arial"},24);
         hall=new Station(transform,font);
+        scan=new RangeScan(hall);
         speaker=gameObject.AddComponent<AudioSource>();
         var samples=new float[7200];
         for(int i=0;i<samples.Length;i++)samples[i]=.11f*(1-i/7200f)*Mathf.Sin(i*2*Mathf.PI*780/44100);
@@ -42,13 +43,14 @@ public partial class MetroDemo : MonoBehaviour
     }
     void OnDestroy()
     {
+        scan?.Dispose();
         if(hall!=null){hall.rig.Dispose();hall.kit.Release();}
         if(chime)Destroy(chime);
         if(font)Destroy(font);
     }
     void Home(int zone)
     {
-        recap=-1;retryNote="";
+        nextScan=0;recap=-1;retryNote="";
         exam=null;hall.evidence.Show(InspectionSet.Practice);area=zone;view=0;seconds=0;hint="";
         library=chart=paused=leaving=false;
         hall.Place(area);
@@ -129,6 +131,7 @@ public partial class MetroDemo : MonoBehaviour
             return;
         }
         seconds+=dt;
+        if(Input.GetKeyDown(KeyCode.L)){scanning=!scanning;nextScan=0;}
         if(Input.GetKeyDown(KeyCode.V))view=(view+1)%3;
         if(Input.GetKeyDown(KeyCode.G))hall.TogglePilot();
         float steer=(Input.GetKey(KeyCode.D)?1:0)-(Input.GetKey(KeyCode.A)?1:0);
@@ -140,6 +143,7 @@ public partial class MetroDemo : MonoBehaviour
 
     void LateUpdate()
     {
+        UpdateScan();
         if(recap>=0){RecapCamera();return;}
         if(watch){hall.rig.Showcase(cameras[focus],look[focus]);return;}
         if(step==LessonStep.Introduction)return;
