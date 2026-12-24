@@ -4,6 +4,49 @@ using UnityEngine;
 // submit answers to PatrolSession and cannot change the exported assessment.
 public partial class MetroDemo
 {
+    int comparison=-1,example;
+    InspectionSet previewSet;
+    static readonly string[] examples={"1   正常","2   异常一","3   异常二"};
+    void CompareAt(int index,int state){
+        comparison=(index+9)%9;
+        example=state;
+        int bit=1<<comparison;
+        previewSet=new InspectionSet(state==0?0:bit,state==2?bit:0);
+        hall.evidence.Show(previewSet);
+    }
+    void CloseComparison(){
+        comparison=-1;
+        previewSet=null;
+        hall.evidence.Show(InspectionSet.Practice);
+    }
+    void ComparisonInput(){
+        if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.J)){CloseComparison();return;}
+        if(Input.GetKeyDown(KeyCode.LeftArrow))CompareAt(comparison-1,example);
+        if(Input.GetKeyDown(KeyCode.RightArrow))CompareAt(comparison+1,example);
+        for(int i=0;i<3;i++)if(Input.GetKeyDown(KeyCode.Alpha1+i))CompareAt(comparison,i);
+    }
+    ConcoursePlan.Item ExamplePoint=>previewSet.At(comparison/3,comparison%3);
+    void ComparisonCamera(){
+        hall.rig.Frame(hall.rover.body,ConcoursePlan.Zones[comparison/3],ExamplePoint,0,false,true,false);
+    }
+    void ComparisonUI(){
+        var t=ExamplePoint;
+        Plate(45,70,507,671);
+        Label(82,97,435,$"异常对照    /    模拟现场      {comparison+1:D2}  ·  09",18,Accent);
+        Label(81,141,440,t.title,31,Paper,54,true);
+        for(int i=0;i<9;i++)Box(82+i*48,211,41,4,i==comparison?Accent:HallKit.RGB("395865"));
+        Label(82,230,431,t.prompt,21,Paper,97);
+        for(int i=0;i<3;i++){
+            if(Button(82+146*i,336,137,examples[i],i==example)){CompareAt(comparison,i);return;}
+        }
+        Label(82,410,430,t.flag?"判读依据    /    待复核":"判读依据    /    一致",18,t.flag?Warning:Accent);
+        Label(82,451,428,t.reason,23,Paper,90,true);
+        if(Button(82,566,208,"←   上一处")){CompareAt(comparison-1,example);return;}
+        if(Button(304,566,208,"下一处   →")){CompareAt(comparison+1,example);return;}
+        if(Button(82,638,430,"返回首页    Esc"))CloseComparison();
+        Label(82,692,435,"仅供对照学习，不计入考核成绩。",16,Soft);
+    }
+
     int recap=-1,repeated,mastered;
     bool drilling;
     bool? retryAnswer;

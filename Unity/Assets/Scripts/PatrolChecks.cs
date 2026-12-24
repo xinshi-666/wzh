@@ -14,6 +14,23 @@ public partial class MetroDemo
         Application.logMessageReceived+=ExitFailedSmoke;
         yield return new WaitForSecondsRealtime(.55f);
         yield return Capture("home");
+        for(int i=0;i<9;i++){
+            for(int state=0;state<3;state++){
+                CompareAt(i,state);
+                Require(ExamplePoint.flag==(state!=0) && hall.evidence.VisibleState(i)==state,"comparison state");
+                for(int other=0;other<9;other++)
+                    if(other!=i)Require(!hall.evidence.IsFault(other),"comparison isolation");
+            }
+            yield return Capture("compare"+i);
+        }
+        CompareAt(9,0);
+        Require(comparison==0,"comparison next");
+        CompareAt(-1,1);
+        Require(comparison==8,"comparison previous");
+        CloseComparison();
+        Require(comparison==-1 && exam==null && run.State==Phase.Ready,"comparison exit");
+        for(int i=0;i<9;i++)Require(hall.evidence.VisibleState(i)==((InspectionSet.Practice>>i)&1),"comparison reset");
+        Debug.Log("COMPARE_CHECKS_OK 27");
         if(speech[0]){
             for(int i=0;i<speech.Length;i++){
                 Require(speech[i] && speech[i].length>1 && speech[i].length<5,"voice asset");

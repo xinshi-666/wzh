@@ -60,6 +60,7 @@ public partial class MetroDemo
         if(step==LessonStep.Introduction){LessonHUD();GUI.matrix=old;return;}
         if(resetFocus){GUI.FocusControl(null);resetFocus=false;}
         if(fileView!=FileView.Closed)FileUI();
+        else if(comparison>=0)ComparisonUI();
         else if(recap>=0)RecapUI();
         else if(watch)WatchUI();
         else if(inStudio)StudioUI();
@@ -116,6 +117,7 @@ public partial class MetroDemo
         if(Button(1117,152,295,"巡检示范    Y",true))StartLesson();
         if(Button(1117,211,295,"客流观察    C"))StartWatch();
         if(Button(1117,270,295,"异常记录    U"))ListFiles();
+        if(Button(1117,329,295,"异常对照    J"))CompareAt(area*3,2);
         Plate(1068,545,344,153);
         Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
         Label(1090,595,302,"随机设备状态，完成九项后统一复盘",16,Soft);

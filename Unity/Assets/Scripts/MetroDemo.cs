@@ -96,6 +96,7 @@ public partial class MetroDemo : MonoBehaviour
             return;
         }
         if(fileView!=FileView.Closed){FileInput();return;}
+        if(comparison>=0){ComparisonInput();return;}
         if(recap>=0){RecapInput();return;}
         if(watch){WatchInput(dt);return;}
         if(inStudio){StudioInput();return;}
@@ -120,6 +121,7 @@ public partial class MetroDemo : MonoBehaviour
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.C)){StartWatch();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.T)){StartTour();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.Y)){StartLesson();return;}
+        if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.J)){CompareAt(area*3,2);return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.F)){StartExam();return;}
         if(Input.GetKeyDown(KeyCode.R)){if(Unsaved)ConfirmLeave(true);else if(exam!=null)StartExam();else Begin();return;}
         if(exam!=null && run.State==Phase.Finished){
@@ -153,6 +155,7 @@ public partial class MetroDemo : MonoBehaviour
     void LateUpdate()
     {
         UpdateScan();
+        if(comparison>=0){ComparisonCamera();return;}
         if(recap>=0){RecapCamera();return;}
         if(watch){hall.rig.Showcase(cameras[focus],look[focus]);return;}
         if(step==LessonStep.Introduction)return;
