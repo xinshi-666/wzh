@@ -104,7 +104,7 @@ public partial class MetroDemo
         Label(76,642,355,Parts[i,3],18,Soft,96);
         Label(514,44,460,lab.split?"分解视图     /     模拟装配关系":"整机视图     /     模拟装配关系",19,Accent);
         Label(514,84,450,"拖动旋转     滚轮缩放     1–4 选择部件",16,Soft);
-        if(Button(1230,43,164,"返回   Esc")){CloseStudio();return;}
+        if(!guiding && Button(1230,43,164,"返回   Esc")){CloseStudio();return;}
         var anchor=ToCanvas(lab.Anchor());
         float yLabel=Mathf.Clamp(anchor.y-58,161,644);
         var end=new Vector2(1210,yLabel);
@@ -115,6 +115,7 @@ public partial class MetroDemo
         Box(anchor.x-7,anchor.y-7,14,14,Night);
         Box(anchor.x-4,anchor.y-4,8,8,Accent);
         Center(1208,yLabel-39,174,38,Parts[i,0],18,Paper,true);
+        if(guiding)return;
         if(Button(544,712,222,lab.split?"合拢组件    X":"分解组件    X",true))lab.split=!lab.split;
         if(Button(782,712,222,lab.animate?"暂停动作    空格":"播放动作    空格"))lab.animate=!lab.animate;
         if(Button(1020,712,222,"重置视角    R"))lab.Select(i);

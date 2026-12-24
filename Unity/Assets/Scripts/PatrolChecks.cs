@@ -99,6 +99,14 @@ public partial class MetroDemo
         Home(0);
         Require(exam==null,"practice restored");
         Debug.Log("ASSESSMENT_OK");
+        Home(2);hall.crowd.Set(1);
+        StartLesson();TickLesson(4.05f);EndLesson();
+        Require(area==2 && !inStudio && hall.crowd.Density==1,"cancel lesson");
+        foreach(float dt in new[]{1f/30,1f/60,.1f}){
+            StartLesson();
+            for(int n=0;n<100/dt && guiding;n++)TickLesson(dt);
+            Require(!guiding && area==2 && hall.crowd.Density==1 && run.State==Phase.Ready,"lesson finish");
+        }
         Application.logMessageReceived-=ExitFailedSmoke;
         Debug.Log("PATROL_SMOKE_OK");
         Application.Quit();

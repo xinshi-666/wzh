@@ -33,6 +33,9 @@ public partial class MetroDemo : MonoBehaviour
         enabled=true;
         testing=Array.IndexOf(Environment.GetCommandLineArgs(),"-patrolSmoke")>=0;
         if(testing)StartCoroutine(Smoke());
+        else if(Array.IndexOf(Environment.GetCommandLineArgs(),"-patrolLesson")>=0){
+            testing=true;StartCoroutine(RecordLesson());
+        }
         else if(Array.IndexOf(Environment.GetCommandLineArgs(),"-patrolFilm")>=0){
             testing=touring=true;StartCoroutine(RecordPreview());
         }
@@ -77,6 +80,12 @@ public partial class MetroDemo : MonoBehaviour
     {
         if(testing)return;
         float dt=Mathf.Min(Time.deltaTime,.1f);
+        if(guiding){
+            if(Input.GetKeyDown(KeyCode.Escape)){EndLesson();return;}
+            if(Input.GetKeyDown(KeyCode.Space))hold=!hold;
+            if(!hold)TickLesson(dt);
+            return;
+        }
         if(inStudio){StudioInput();return;}
         if(touring){TourTick(dt);return;}
         bool esc=Input.GetKeyDown(KeyCode.Escape);
@@ -96,6 +105,7 @@ public partial class MetroDemo : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.P))hall.crowd.Set((hall.crowd.Density+1)%3);
         if(Input.GetKeyDown(KeyCode.H)){if(Unsaved)ConfirmLeave(false);else Home(area);return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.T)){StartTour();return;}
+        if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.Y)){StartLesson();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.F)){StartExam();return;}
         if(Input.GetKeyDown(KeyCode.R)){if(Unsaved)ConfirmLeave(true);else if(exam!=null)StartExam();else Begin();return;}
         if(exam!=null && run.State==Phase.Finished){
@@ -126,7 +136,8 @@ public partial class MetroDemo : MonoBehaviour
 
     void LateUpdate()
     {
-        if(inStudio){lab.Pose(hall.rig.cam,Time.deltaTime);return;}
+        if(step==LessonStep.Introduction)return;
+        if(inStudio){if(!guiding)lab.Pose(hall.rig.cam,Time.deltaTime);return;}
         if(touring)return;
         hall.rig.Frame(hall.rover.body,hall.zone,Current,view,run.State==Phase.Ready,run.State==Phase.Review,run.State==Phase.Finished);
     }

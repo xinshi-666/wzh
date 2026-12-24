@@ -34,10 +34,10 @@ public partial class MetroDemo
     bool Button(float x,float y,float w,string value,bool active=false,float height=48)
     {
         var r=new Rect(x,y,w,height);
-        bool hover=r.Contains(Event.current.mousePosition);
+        bool hover=!guiding && r.Contains(Event.current.mousePosition);
         Box(x,y,w,height,hover?Paper:active?Accent:RGB("243D4C"));
         Center(x,y,w,height,value,18,hover||active?Night:Paper,active);
-        return GUI.Button(r,"",GUIStyle.none);
+        return !guiding && GUI.Button(r,"",GUIStyle.none);
     }
     void Line(Vector2 a,Vector2 b,float thickness,Color color)
     {
@@ -64,6 +64,7 @@ public partial class MetroDemo
         var old=GUI.matrix;
         GUI.matrix=Matrix4x4.TRS(new Vector3(xInset,yInset,0),Quaternion.identity,Vector3.one*screenScale);
         if(style==null)style=new GUIStyle(GUI.skin.label){font=font,wordWrap=true,padding=new RectOffset()};
+        if(step==LessonStep.Introduction){LessonHUD();GUI.matrix=old;return;}
         if(inStudio)StudioUI();
         else if(touring)TourHUD();
         else if(leaving)LeavePanel();
@@ -81,6 +82,7 @@ public partial class MetroDemo
             Box(1118,46,8,8,Accent);
             Label(1139,32,261,exam==null?"模拟数据   /   非实测复刻    ·    B1":$"模拟考核    /    已提交 {exam.rows.Count} 项 · 共 9 项",16,Soft);}
         }
+        if(guiding)LessonHUD();
         GUI.matrix=old;
     }
     void Brand(float x,float y)
@@ -114,6 +116,7 @@ public partial class MetroDemo
         if(Button(80,681,201,"全站平面图   M"))chart=true;
         if(Button(295,681,201,"知识索引   Tab"))library=true;
         if(Button(1117,93,295,"机器人结构    B"))OpenStudio();
+        if(Button(1117,152,295,"巡检示范    Y",true))StartLesson();
         Plate(1068,545,344,153);
         Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
         Label(1090,595,302,"记录首次判断，完成九项后统一复盘",16,Soft);
@@ -134,13 +137,18 @@ public partial class MetroDemo
         Label(1148,90,254,$"{hall.crowd.Mode}    /    {Mathf.Abs(hall.speed):F1} m/s",17,Paper);
         if(view!=2)MiniMap();
         bool near=hall.Remaining<=1.5f;
-        string msg=hall.blocked!=""?hall.blocked:hint!=""?hint:hall.assisted?"辅助行驶中    G 暂停":near?"已进入观察范围":"按 G 辅助行驶，或手动靠近目标";
-        if(near){
+        string msg=guiding?(hall.blocked!=""?hall.blocked:"正在前往    /    "+Current.title):hall.blocked!=""?hall.blocked:hint!=""?hint:hall.assisted?"辅助行驶中    G 暂停":near?"已进入观察范围":"按 G 辅助行驶，或手动靠近目标";
+        if(near && !guiding){
             if(Button(583,631,274,"查看现场记录    E",true))Observe();
         }
         Plate(501,689,438,42);
         Center(501,689,438,42,msg,17,hall.blocked!=""?Warning:Paper);
         Plate(28,745,1384,45);
+        if(guiding){
+            Center(28,745,1384,45,view==0?"跟随视角    /    按 G 可辅助行驶，遇到模拟乘客先停车让行":
+                view==1?"车载视角    /    按 V 切换视角，留意前方行人和设备":"俯视视角    /    观察路线与目标位置，靠近后按 E 查看记录",19,Paper);
+            return;
+        }
         Center(28,745,1384,45,"W / S  移动      A / D  转向      G  辅助行驶      V  视角      M  地图      P  客流      Tab  知识      B  结构      H  首页      R  重练      Esc  暂停",18,Paper);
     }
     string Compass()
@@ -185,7 +193,7 @@ public partial class MetroDemo
         Label(82,400,420,"根据这条记录，是否需要进一步复核？",18,Soft,44);
         if(Button(82,462,430,"1     信息一致",false,53))Choose(false);
         else if(Button(82,526,430,"2     标为待复核",false,53))Choose(true);
-        Label(82,590,433,exam!=null?"提交后不可修改，全部完成后显示依据":hint==""?"Tab   查阅知识索引":hint,16,hint==""?Soft:Warning,61);
+        Label(82,590,433,guiding?"先阅读模拟记录，再对照示范判断。":exam!=null?"提交后不可修改，全部完成后显示依据":hint==""?"Tab   查阅知识索引":hint,16,hint==""?Soft:Warning,61);
     }
     void DrawResult()
     {
@@ -199,6 +207,7 @@ public partial class MetroDemo
             Label(548,y+14,104,t.flag?"需复核":"一致",19,t.flag?Warning:Accent);
             Label(98,y+45,536,t.reason,18,Soft,58);
         }
+        if(guiding){Label(98,634,540,"以上为自动示范结果，不计入个人考核成绩。",18,Accent);return;}
         if(Button(98,615,255,"选择区域   H"))Home(area);
         if(Button(371,615,277,"下一任务   →",true)){Home((area+1)%3);Begin();}
         Label(98,673,531,"本次结果仅用于教学演示    /    R  重新练习",15,Soft);
