@@ -19,7 +19,20 @@ public sealed partial class Longxiangqiao
             kit.Box(Ivory,a*10.65f,2,s*36.3f,2.7f,4,3.4f,Wall);
             kit.Box(Edge,a*10.65f,.1f,s*34.58f,2.7f,.2f,.1f,Metal);
             kit.Box("97A4AC",x,1.77f,s*37.9f,5.25f,3.54f,.16f,Wall);
-            for(int k=0;k<9;k++){
+            // A/D have a level approach in the simulation. Keep the west exit steps.
+            if(a>0){
+                foreach(int edge in Both){
+                    float xx=6.16f+edge*.59f;
+                    foreach(float zz in new[]{35.57f,36.59f,37.58f}){
+                        kit.Rod(Steel,xx,.443f,s*zz,.047f,.886f);
+                        kit.Rod(Edge,xx,.029f,s*zz,.225f,.058f);
+                    }
+                    kit.Box("275375",xx,.802f,s*36.58f,.023f,.066f,2.03f);
+                }
+                for(int j=0;j<3;j++)kit.Box("E1BD68",6.16f,.008f,s*(35.91f+j*.83f),.76f,.009f,.054f);
+                kit.Box(Ink,6.16f,2.68f,s*36.15f,1.88f,.37f,.072f);
+                kit.Text("安检排队   Queue",6.16f,2.68f,s*36.195f,.138f,s>0?180:0);
+            }else for(int k=0;k<9;k++){
                 float h=.15f*(k+1);
                 kit.Box("BDBDB9",x,h/2,s*(35.4f+k*.29f),5.07f,h,.29f);
                 kit.Box("F7D477",x,h+.007f,s*(35.28f+k*.29f),5.07f,.015f,.042f);
@@ -85,6 +98,11 @@ public sealed partial class Longxiangqiao
         for(int k=-1;k<=1;k++){
             float z=s*28+k*1.37f;
             bool fault=k==0 && s==-1;
+                if(!fault){
+                    kit.Box("CAAA6C",9.87f,.009f,z,.063f,.01f,.91f);
+                    foreach(int sideMark in Both)
+                        kit.Box("CAAA6C",10.01f,.009f,z+sideMark*.45f,.315f,.01f,.045f);
+                }
             kit.Contact(11.27f,z,2.18f,2.36f);
             kit.Box(Steel,11.49f,1.05f,z,.89f,2.1f,1.31f,Metal);
             kit.Box(Edge,11.48f,.1f,z,.96f,.19f,1.33f,Metal);

@@ -16,6 +16,21 @@ public partial class MetroDemo
         yield return Capture("home");
         Require(hall.crowd.CheckFooting(),"stair clearance and turn continuity");
         Debug.Log("FOOTING_OK");
+        var stream=hall.crowd;
+        foreach(int load in new[]{1,2}){
+            stream.Set(load);
+            int maxWaiting=0;
+            for(int i=0;i<1600;i++){
+                stream.Tick(.05f,Vector3.zero);
+                maxWaiting=Mathf.Max(maxWaiting,stream.Waiting);
+                if(i==799 || i==1599)Debug.Log($"FLOW {load} {i} screened={stream.Screened} sold={stream.Sold} in={stream.Entries} out={stream.Exits} wait={maxWaiting}");
+            }
+            Require(stream.Screened>=6 && stream.Sold>=3 && stream.Entries>=6 && stream.Exits>=6,"passenger service");
+            Require(load==1 || maxWaiting>0,"queue");
+        }
+        stream.Set(0);stream.Tick(.1f,Vector3.zero);
+        Require(stream.VisibleCount==0 && !stream.Buying && !stream.Passing && !stream.Checking,"empty station");
+        stream.Set(1);
         chart=true;yield return Capture("map");chart=false;
         library=true;yield return Capture("index");
         OpenStudio();

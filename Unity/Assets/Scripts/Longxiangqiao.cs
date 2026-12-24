@@ -147,7 +147,11 @@ public sealed partial class Longxiangqiao
                 kit.Text("宽通道",lane,2.32f,z+s*e*.058f,.185f,s*e>0?180:0);
                 foreach(int a in Both)kit.Rod(Edge,lane+a*.31f,2.57f,z,.018f,.14f,Metal,Overhead);
             }
-            // Symbolic open flaps, not a second walkable channel for the robot.
+            // Only the simulated passenger lanes have powered leaves.
+            if(PassengerFlow.ActiveLane(b,i)){
+                kit.Box("E0B854",lane,.011f,z+s*e*1.44f,b.Gap(i)-.06f,.013f,.072f);
+                continue;
+            }
             foreach(int a in Both){
                 kit.Box("72A0AC",lane+a*(b.Gap(i)/2-.03f),.57f,z,.024f,.67f,.51f,Metal);
                 kit.Box(White,lane+a*(b.Gap(i)/2-.03f),.8f,z,.03f,.028f,.52f);

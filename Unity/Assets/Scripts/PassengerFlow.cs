@@ -10,6 +10,14 @@ public sealed partial class PassengerFlow
     {
         public Vector3[] nodes;
         public float length;
+        public int side;
+        public float search=-1,collect=-1,machine=-1,reader;
+        public Portal portal;
+        public float Distance(int index){
+            float result=0;
+            for(int i=1;i<=index;i++)result+=Vector3.Distance(nodes[i-1],nodes[i]);
+            return result;
+        }
         public Path(params Vector3[] nodes)
         {
             this.nodes=nodes;
@@ -44,7 +52,10 @@ public sealed partial class PassengerFlow
         public Transform[] arms=new Transform[2],thighs=new Transform[2],legs=new Transform[2];
         public int rank;
         public Path path;
-        public float arc,velocity,scale;
+        public float arc,velocity,scale,start,remaining,stance;
+        public Service service;
+        public bool walking;
+        public Transform phone;
     }
     readonly List<Person> people=new List<Person>();
     readonly HallKit kit;
@@ -58,34 +69,8 @@ public sealed partial class PassengerFlow
     public PassengerFlow(HallKit k)
     {
         kit=k; parent=Node(k.root,"模拟客流 · 分向通行");
-        foreach(var b in ConcoursePlan.Banks){
-            int s=b.side;
-            if(b.east>0) {
-                Add(new Path(
-                    new Vector3(7.34f,1.11f,37.4f*s),new Vector3(7.34f,0,35.22f*s),
-                    new Vector3(7.34f,0,32.3f*s),new Vector3(b.Lane(6),0,25*s),new Vector3(b.Lane(6),0,19.7f*s),
-                    new Vector3(3.5f,0,16.87f*s),new Vector3(1.86f,0,15.45f*s),
-                    new Vector3(1.86f,-3,7.7f*s)),9,1.02f);
-            }else{
-                Add(new Path(
-                    new Vector3(-1.86f,-3,7.7f*s),new Vector3(-1.86f,0,15.45f*s),
-                    new Vector3(-3.5f,0,16.9f*s),new Vector3(b.Lane(7),0,19.62f*s),
-                    new Vector3(b.Lane(7),0,25*s),new Vector3(-8.62f,0,31*s),
-                    new Vector3(-8.62f,0,35.22f*s),new Vector3(-8.62f,1.11f,37.4f*s)),9,1.12f);
-            }
-        }
+        BuildFlows();
         Set(1);
-    }
-    void Add(Path path,int n,float speed)
-    {
-        for(int j=0;j<n;j++){
-            int id=people.Count;
-            Person p=Make(id);
-            p.rank=j;p.path=path;p.velocity=speed;
-            p.arc=((j+.34f)/n*path.length+id/9*1.43f)%path.length;
-            people.Add(p);
-            Pose(p,p.path.At(p.arc,out Vector3 heading),heading);
-        }
     }
     // Distance-based gait: the support foot travels back at the walking speed.
     // Solve two equal-length links for each ankle and keep the sole level in stance.
@@ -110,7 +95,7 @@ public sealed partial class PassengerFlow
         float rise=entrance?.15f:.14f;
         float grid=(az-(entrance?35.11f:15.125f))/pitch;
         float direction=Mathf.Sign(v.z*facing.z);
-        float stairs=Mathf.SmoothStep(0,1,entrance?(az-34.55f)/.56f:(15.73f-az)/.605f);
+        float stairs=entrance && v.x>0?0:Mathf.SmoothStep(0,1,entrance?(az-34.55f)/.56f:(15.73f-az)/.605f);
         // Follow the slope only on the actual steps; the approach is level.
         if(stairs>0)v.y=rise*(entrance?Mathf.Max(0,grid):Mathf.Min(0,grid));
         p.root.SetPositionAndRotation(v,Quaternion.LookRotation(facing));
@@ -127,6 +112,7 @@ public sealed partial class PassengerFlow
             float lift=Mathf.Sin(Mathf.PI*swing);
             float z=phase<.5f?.27f-phase*1.08f:Mathf.SmoothStep(-.27f,.27f,swing);
             float ankle=.092f*lift;
+            if(stairs==0){z*=1-p.stance;ankle*=1-p.stance;lift*=1-p.stance;}
             if(stairs>0){
                 var foot=StairFoot(grid*direction,i,pitch,direction*rise,p.scale);
                 z=Mathf.Lerp(z,foot.x,stairs);
@@ -149,10 +135,10 @@ public sealed partial class PassengerFlow
         foreach(var p in people){
             for(float d=.025f;d<p.path.length;d+=.11f){
                 var pos=p.path.At(d,out var heading);
-                var next=p.path.At(d+.02f,out var nextHeading);
+                p.path.At(d+.02f,out var nextHeading);
                 if(Vector3.Angle(heading,nextHeading)>6)valid=false;
                 float az=Mathf.Abs(pos.z);
-                if(az>15.12f && az<35.3f)continue;
+                if(az>15.12f && (az<35.3f || pos.x>0))continue;
                 Pose(p,pos,heading);
                 foreach(var foot in p.feet){
                     var sole=foot.TransformPoint(0,-.07f,.047f);
@@ -165,45 +151,6 @@ public sealed partial class PassengerFlow
         Set(Density);
         return valid;
     }
-    public void Set(int density)
-    {
-        Density=density;VisibleCount=0;
-        foreach(var p in people){
-            // Redistribute a newly selected stream before it moves, so agents
-            // returning from the sparse mode do not share the same start pose.
-            p.arc=((p.rank+.34f)/9*p.path.length+people.IndexOf(p)/9*1.43f)%p.path.length;
-            Pose(p,p.path.At(p.arc,out var heading),heading);
-            bool show=density==2 || (density==1 && p.rank%3==0);
-            p.root.gameObject.SetActive(show);
-            if(show)VisibleCount++;
-        }
-    }
-    public void Tick(float dt,Vector3 rover)
-    {
-        if(Density==0)return;
-        foreach(var p in people){
-            if(!p.root.gameObject.activeSelf)continue;
-            float next=(p.arc+dt*p.velocity)%p.path.length;
-            Vector3 pos=p.path.At(next,out var dir);
-            // In the open forecourt an approaching passenger can step around
-            // a stationary robot. Never side-step into a gate or an X-ray unit.
-            float az=Mathf.Abs(pos.z);
-            float weight=Mathf.Clamp01(Mathf.Min((az-22.4f)/1.2f,(32.55f-az)/1.15f));
-            float dx=pos.x-rover.x;
-            float yield=Mathf.SmoothStep(0,1,Mathf.Clamp01((2.15f-Mathf.Abs(pos.z-rover.z))/1.12f));
-            pos.x+=weight*yield*(dx>=0?1:-1)*Mathf.Max(0,1.1f-Mathf.Abs(dx));
-            if((pos-rover).sqrMagnitude<.88f*.88f)continue;
-            bool occupied=false;
-            foreach(var other in people){
-                if(other==p || other.path!=p.path || !other.root.gameObject.activeSelf)continue;
-                float gap=(other.arc-next+p.path.length)%p.path.length;
-                if(gap<.89f){occupied=true;break;}
-            }
-            if(occupied)continue;
-            p.arc=next;
-            Pose(p,pos,dir);
-        }
-    }
     public bool Occupied(Vector3 pos,Vector3 velocity)
     {
         if(Density==0)return false;
@@ -212,7 +159,7 @@ public sealed partial class PassengerFlow
             Vector3 delta=p.root.position-pos;
             if(delta.sqrMagnitude<.9f*.9f)return true;
             if(delta.sqrMagnitude>12 || velocity.sqrMagnitude<.001f)continue;
-            Vector3 relative=p.root.forward*p.velocity-velocity;
+            Vector3 relative=(p.walking?p.root.forward*p.velocity:Vector3.zero)-velocity;
             float t=Mathf.Clamp(-Vector3.Dot(delta,relative)/Mathf.Max(.001f,relative.sqrMagnitude),0,1.15f);
             if((delta+relative*t).sqrMagnitude<1.01f && Vector3.Dot(delta,velocity)>0)return true;
         }
