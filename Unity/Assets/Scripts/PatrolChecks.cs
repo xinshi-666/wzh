@@ -106,7 +106,31 @@ public partial class MetroDemo
                     Require(run.Errors==1,"retry");
                     if(j==0)yield return Capture("retry");
                 }
-                if(j==1 && i==2)yield return Capture("ticket");
+                if(j==1 && i==2){
+                    yield return Capture("ticket");
+                    TakePhoto();
+                    Require(photo && photo.width==1280 && photo.height==720,"photo size");
+                    category=0;incident.notes="模拟检查：D02 显示暂停服务。";
+                    yield return Capture("camera");
+                    TakePhoto();
+                    Require(incident.notes.Contains("D02"),"retake notes");
+                    SavePhoto(false);
+                    Require(fileView==FileView.Detail && !incident.Submitted,"draft");
+                    string id=incident.id;
+                    CloseFiles();
+                    incidents=new IncidentLog(System.IO.Directory.GetParent(incidents.folder).FullName);
+                    ListFiles();
+                    Require(records.Count==1 && records[0].id==id,"reload local draft");
+                    OpenFile(records[0]);SubmitPhoto();
+                    Require(incident.Submitted && incident.receipt==incidents.Submit(incident),"idempotent receipt");
+                    yield return Capture("receipt");
+                    ListFiles();
+                    Require(records.Count==1 && records[0].Submitted,"reload receipt");
+                    yield return Capture("incidents");
+                    CloseFiles();
+                    Require(run.State==Phase.Review && run.Completed==2,"preserve inspection");
+                    Debug.Log("INCIDENT_LOG_OK "+incidents.folder);
+                }
                 if(j==2 && i==2)yield return Capture("lift");
                 Choose(right);
             }
@@ -138,6 +162,11 @@ public partial class MetroDemo
                 Require(run.State==Phase.Review,"assessment arrival");
                 int slot=j*3+i;
                 Require(Current.flag==hall.evidence.IsFault(slot),"visible fault");
+                if(slot==0){
+                    TakePhoto();SavePhoto(true);
+                    Require(incident.Submitted && exam.rows.Count==0 && run.State==Phase.Review,"report independent of score");
+                    CloseFiles();
+                }
                 hall.evidence.Show(511);
                 yield return Capture("fault"+slot);
                 hall.evidence.Show(0);

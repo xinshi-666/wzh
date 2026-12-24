@@ -33,6 +33,9 @@ public partial class MetroDemo : MonoBehaviour
         Home(0);
         enabled=true;
         testing=Array.IndexOf(Environment.GetCommandLineArgs(),"-patrolSmoke")>=0;
+        incidents=new IncidentLog(testing
+            ?System.IO.Path.Combine(Application.temporaryCachePath,"Test-"+Guid.NewGuid().ToString("N"))
+            :Application.persistentDataPath);
         if(testing)StartCoroutine(Smoke());
         else if(Array.IndexOf(Environment.GetCommandLineArgs(),"-patrolLesson")>=0){
             testing=true;StartCoroutine(RecordLesson());
@@ -43,7 +46,7 @@ public partial class MetroDemo : MonoBehaviour
     }
     void OnDestroy()
     {
-        scan?.Dispose();
+        FreePhoto();scan?.Dispose();
         if(hall!=null){hall.rig.Dispose();hall.kit.Release();}
         if(chime)Destroy(chime);
         if(font)Destroy(font);
@@ -89,6 +92,7 @@ public partial class MetroDemo : MonoBehaviour
             if(!hold)TickLesson(dt);
             return;
         }
+        if(fileView!=FileView.Closed){FileInput();return;}
         if(recap>=0){RecapInput();return;}
         if(watch){WatchInput(dt);return;}
         if(inStudio){StudioInput();return;}
@@ -104,6 +108,7 @@ public partial class MetroDemo : MonoBehaviour
         }
         if(esc){leaving=false;paused=!paused;return;}
         if(paused)return;
+        if(Input.GetKeyDown(KeyCode.U)){ListFiles();return;}
         if(Input.GetKeyDown(KeyCode.B)){OpenStudio();return;}
         if(Input.GetKeyDown(KeyCode.Tab)){library=true;return;}
         if(Input.GetKeyDown(KeyCode.M)){chart=true;return;}
@@ -126,6 +131,7 @@ public partial class MetroDemo : MonoBehaviour
             return;
         }
         if(run.State==Phase.Review){
+            if(Input.GetKeyDown(KeyCode.K)){TakePhoto();return;}
             if(Input.GetKeyDown(KeyCode.Alpha1))Choose(false);
             else if(Input.GetKeyDown(KeyCode.Alpha2))Choose(true);
             return;

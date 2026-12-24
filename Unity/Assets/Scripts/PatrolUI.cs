@@ -65,7 +65,9 @@ public partial class MetroDemo
         GUI.matrix=Matrix4x4.TRS(new Vector3(xInset,yInset,0),Quaternion.identity,Vector3.one*screenScale);
         if(style==null)style=new GUIStyle(GUI.skin.label){font=font,wordWrap=true,padding=new RectOffset()};
         if(step==LessonStep.Introduction){LessonHUD();GUI.matrix=old;return;}
-        if(recap>=0)RecapUI();
+        if(resetFocus){GUI.FocusControl(null);resetFocus=false;}
+        if(fileView!=FileView.Closed)FileUI();
+        else if(recap>=0)RecapUI();
         else if(watch)WatchUI();
         else if(inStudio)StudioUI();
         else if(touring)TourHUD();
@@ -120,6 +122,7 @@ public partial class MetroDemo
         if(Button(1117,93,295,"机器人结构    B"))OpenStudio();
         if(Button(1117,152,295,"巡检示范    Y",true))StartLesson();
         if(Button(1117,211,295,"客流观察    C"))StartWatch();
+        if(Button(1117,270,295,"异常记录    U"))ListFiles();
         Plate(1068,545,344,153);
         Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
         Label(1090,595,302,"随机设备状态，完成九项后统一复盘",16,Soft);
@@ -190,6 +193,10 @@ public partial class MetroDemo
     void DrawReview()
     {
         Plate(45,106,507,580);
+        if(!guiding){
+            if(Button(45,699,295,"拍照与上报    K",true,54)){TakePhoto();return;}
+            if(Button(353,699,199,"异常记录    U",false,54)){ListFiles();return;}
+        }
         Label(83,143,409,exam==null?$"模拟观察记录    /    点位  0{run.Completed+1}":$"现场核对    /    第 {area*3+run.Completed+1} 项",18,Accent);
         Label(81,190,436,Current.title,32,Paper,56,true);
         Box(82,268,425,1,RGB("435962"));
@@ -197,7 +204,7 @@ public partial class MetroDemo
         Label(82,400,420,exam==null?"根据这条记录，是否需要进一步复核？":"观察右侧现场，与左侧要求是否一致？",18,Soft,44);
         if(Button(82,462,430,"1     信息一致",false,53))Choose(false);
         else if(Button(82,526,430,"2     标为待复核",false,53))Choose(true);
-        Label(82,590,433,guiding?"先阅读模拟记录，再对照示范判断。":exam!=null?"提交后不可修改，全部完成后显示依据":hint==""?"Tab   查阅知识索引":hint,16,hint==""?Soft:Warning,61);
+        Label(82,590,433,guiding?"先阅读模拟记录，再对照示范判断。":hint!=""?hint:exam!=null?"提交后不可修改，全部完成后显示依据":"Tab   查阅知识索引",16,hint==""?Soft:Warning,61);
     }
     void DrawResult()
     {
