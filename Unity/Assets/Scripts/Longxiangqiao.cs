@@ -124,7 +124,13 @@ public sealed partial class Longxiangqiao
             kit.Box("CBD8DB",x,1.065f,z,.144f,.013f,1.42f,Metal);
             foreach(int a in Both){
                 kit.Box(Black,x,1.083f,z+a*.53f,.156f,.031f,.33f);
-                kit.Box("52E3EA",x,1.102f,z+a*.53f,.11f,.009f,.187f,Glow);
+                kit.Box("204650",x,1.102f,z+a*.53f,.125f,.009f,.195f);
+                kit.Box("57DDE7",x,1.109f,z+a*.53f,.091f,.006f,.109f,Glow);
+                kit.Box(Black,x,1.079f,z+a*.229f,.124f,.021f,.176f);
+                kit.Box("719197",x,1.092f,z+a*.229f,.089f,.006f,.137f,Metal);
+                kit.Box(Edge,x,.476f,z+a*.771f,.135f,.34f,.012f,Metal);
+                for(int j=0;j<4;j++)
+                    kit.Box(Charcoal,x,.362f+j*.034f,z+a*.779f,.098f,.011f,.007f);
                 kit.Box(Black,x,.813f,z+a*.778f,.16f,.235f,.026f);
                 bool green=a==s*e;
                 kit.Text(green?"↑":"×",x,.816f,z+a*.796f,.169f,a==1?180:0,green?Green:"FE6457");

@@ -96,7 +96,29 @@ public sealed partial class Longxiangqiao
                 for(int m=-1;m<=1;m++)kit.Box(m==0?Red:"159FAA",10.94f,1.316f,z-.115f+m*.213f,.015f,.108f,.173f,Glow);
             }
             kit.Text(side+"0"+(k+2),10.915f,1.899f,z,.127f,90);
-            kit.Box(Green,10.946f,1.384f,z+.428f,.03f,.046f,.17f,Glow);
+            // Ticket kiosk details are illustrative; keep the front clear of the guide path.
+            string status=fault?"FF7565":Green;
+            kit.Box(status,10.946f,1.384f,z+.428f,.03f,.028f,.17f,Glow);
+            kit.Box(Black,10.948f,1.574f,z+.426f,.036f,.177f,.178f);
+            kit.Box("638297",10.927f,1.574f,z+.426f,.009f,.126f,.124f,Metal);
+            kit.Text("扫码",10.912f,1.576f,z+.426f,.044f,90);
+            kit.Box(Black,10.937f,1.322f,z+.428f,.032f,.048f,.17f);
+            kit.Text("读卡区",10.916f,1.231f,z+.428f,.041f,90);
+            kit.Box(status,10.98f,2.047f,z,.154f,.026f,.58f,Glow);
+            kit.Box("132232",10.946f,1.664f,z-.115f,.01f,.063f,.792f);
+            kit.Text("杭州地铁    /    METRO",10.932f,1.665f,z-.115f,.038f,90);
+            if(!fault){
+                kit.Text("Tickets",10.932f,1.426f,z-.115f,.05f,90,Ink);
+                for(int m=-1;m<=1;m++)kit.Text((2-m).ToString(),10.924f,1.316f,z-.115f+m*.213f,.059f,90);
+            }else kit.Text("Out of service",10.93f,1.37f,z-.115f,.056f,90);
+            foreach(int edge in Both){
+                kit.Box("697883",11.038f,.542f,z+edge*.531f,.038f,.637f,.016f,Metal);
+                kit.Box(Edge,10.969f,1.4f,z+edge*.591f,.056f,1.13f,.023f,Metal);
+            }
+            kit.Box(Black,10.98f,1.895f,z+.441f,.057f,.073f,.154f);
+            kit.Box(status,10.947f,1.898f,z+.44f,.019f,.016f,.112f,Glow);
+            kit.Text("取票口     Collection",10.922f,.777f,z,.057f,90);
+            for(int v=0;v<5;v++)kit.Box(Edge,11.036f,.255f+.032f*v,z,.026f,.014f,.65f);
             kit.Box(Black,11.0f,.61f,z,.11f,.237f,.76f);
             kit.Box(Steel,10.96f,.91f,z,.19f,.16f,1.19f,Metal);
             kit.Box("27877B",10.916f,.694f,z,.055f,.031f,.62f,Glow);
@@ -115,6 +137,15 @@ public sealed partial class Longxiangqiao
             kit.Box(Black,x,1.219f,z+t*.747f,1.08f,.818f,.069f);
             for(int k=-5;k<=5;k++)kit.Box("28333D",x+k*.092f,1.248f,z+t*.788f,.073f,.744f,.017f);
             kit.Box(Yellow,x,.69f,z+t*1.278f,1.12f,.075f,.032f,Glow);
+                for(int r=-4;r<=4;r++)kit.Box(Black,x+r*.119f,.69f,z+t*1.296f,.053f,.076f,.009f);
+                kit.Box(Edge,x+t*.522f,.367f,z-s*1.15f,.066f,.634f,.075f,Metal);
+                kit.Box(Edge,x+t*.522f,.367f,z+s*1.15f,.066f,.634f,.075f,Metal);
+                kit.Box(Black,x+t*.522f,.04f,z+s*1.15f,.111f,.08f,.129f);
+                kit.Box(Black,x+t*.522f,.04f,z-s*1.15f,.111f,.08f,.129f);
+                kit.Box(Edge,x+t*.577f,.79f,z,.047f,.118f,2.56f,Metal);
+                kit.Box("3C4852",x+t*.608f,1.28f,z-s*.738f,.082f,.49f,.058f);
+                kit.Box(Yellow,x+t*.608f,1.421f,z-s*.773f,.058f,.058f,.016f,Glow);
+                kit.Box(Red,x+t*.608f,1.421f,z-s*.786f,.034f,.034f,.014f,Glow);
         }
         kit.Box("405464",x,1.983f,z,1.19f,.31f,.5f,Metal);
         kit.Text(s>0 && a>0?"08:16  |  待更新":"安全检查",x,1.98f,z-s*.269f,.119f,face==0?180:0,s>0 && a>0?Yellow:White);
