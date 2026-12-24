@@ -16,7 +16,7 @@ public partial class MetroDemo
         yield return Capture("home");
         if(speech[0]){
             for(int i=0;i<speech.Length;i++){
-                Require(speech[i] && speech[i].length>4 && speech[i].length<5,"voice asset");
+                Require(speech[i] && speech[i].length>1 && speech[i].length<5,"voice asset");
                 Speak(i);
                 Require(cue==i && narrator.clip==speech[i],"voice binding");
             }

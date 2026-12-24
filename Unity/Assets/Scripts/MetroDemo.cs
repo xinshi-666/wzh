@@ -82,7 +82,7 @@ public partial class MetroDemo : MonoBehaviour
             hint="";speaker.PlayOneShot(chime);
             narrator.Stop();
             if(run.State==Phase.Driving)hall.SetTarget(run.Completed);
-            else if(exam==null || !MoreZones)Speak(3);
+
         }else hint="再查看一次记录，检查信息是否完整、一致。";
     }
     void Update()

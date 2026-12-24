@@ -17,7 +17,7 @@ public partial class MetroDemo
     {
         priorArea=area;priorDensity=hall.crowd.Density;
         Home(0);
-        hold=false;elapsed=0;step=LessonStep.Introduction;
+        hold=false;elapsed=0;step=LessonStep.Introduction;Speak(3);
         hall.crowd.Set(2);
         TourPose(0,0,0);
     }
