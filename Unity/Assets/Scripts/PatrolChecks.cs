@@ -53,6 +53,31 @@ public partial class MetroDemo
             Require(run.State==Phase.Finished && run.Completed==3,"completion");
             if(j==0)yield return Capture("summary");
         }
+        StartExam();
+        for(int j=0;j<3;j++){
+            for(int i=0;i<3;i++){
+                hall.TogglePilot();
+                for(int n=0;n<2400 && hall.assisted;n++){
+                    hall.crowd.Tick(.025f,hall.rover.body.position);
+                    hall.Move(0,0,.025f);seconds+=.025f;
+                }
+                Observe();
+                Require(run.State==Phase.Review,"assessment arrival");
+                Choose(i==1?!Current.flag:Current.flag);
+                Require(exam.rows.Count==j*3+i+1,"first answer");
+            }
+            Require(run.State==Phase.Finished && run.Errors==1,"assessment zone");
+            if(MoreZones){yield return Capture("transfer");ContinueExam();}
+        }
+        Require(exam.Correct==6 && exam.metres>0 && exam.driveTime>0,"total");
+        yield return Capture("assessment");
+        exam.Export(Application.temporaryCachePath);
+        Require(File.ReadAllLines(exam.saved).Length==12,"CSV rows");
+        StartExam();
+        Require(exam.rows.Count==0 && area==0,"reset");
+        Home(0);
+        Require(exam==null,"practice restored");
+        Debug.Log("ASSESSMENT_OK");
         Application.logMessageReceived-=ExitFailedSmoke;
         Debug.Log("PATROL_SMOKE_OK");
         Application.Quit();

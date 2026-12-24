@@ -30,10 +30,10 @@ public sealed class PatrolSession
         return true;
     }
 
-    public bool Submit(bool flagged)
+    public bool Submit(bool flagged,bool retry=true)
     {
         if (State != Phase.Review) return false;
-        if (expected[Completed] != flagged) { Errors++; return false; }
+        if (expected[Completed] != flagged) { Errors++; if(retry)return false; }
         Completed++;
         State = Completed == Count ? Phase.Finished : Phase.Driving;
         return true;

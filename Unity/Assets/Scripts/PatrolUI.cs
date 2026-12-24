@@ -65,6 +65,7 @@ public partial class MetroDemo
         GUI.matrix=Matrix4x4.TRS(new Vector3(xInset,yInset,0),Quaternion.identity,Vector3.one*screenScale);
         if(style==null)style=new GUIStyle(GUI.skin.label){font=font,wordWrap=true,padding=new RectOffset()};
         if(touring)TourHUD();
+        else if(leaving)LeavePanel();
         else if(paused)DrawPause();
         else if(chart)DrawPlan();
         else if(library)DrawIndex();
@@ -73,11 +74,11 @@ public partial class MetroDemo
             else{
                 if(run.State==Phase.Driving)DrawDriving();
                 else if(run.State==Phase.Review)DrawReview();
-                else DrawResult();
+                else if(exam!=null)ExamResult();else DrawResult();
             }
-            Plate(1098,27,314,47);
+            if(exam==null || run.State!=Phase.Finished){Plate(1098,27,314,47);
             Box(1118,46,8,8,Accent);
-            Label(1139,32,261,"模拟数据   /   非实测复刻    ·    B1",16,Soft);
+            Label(1139,32,261,exam==null?"模拟数据   /   非实测复刻    ·    B1":$"模拟考核    /    已提交 {exam.rows.Count} 项 · 共 9 项",16,Soft);}
         }
         GUI.matrix=old;
     }
@@ -111,6 +112,10 @@ public partial class MetroDemo
         if(Button(325,606,171,"漫游展示    T",false,57))StartTour();
         if(Button(80,681,201,"全站平面图   M"))chart=true;
         if(Button(295,681,201,"知识索引   Tab"))library=true;
+        Plate(1068,545,344,153);
+        Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
+        Label(1090,595,302,"记录首次判断，完成九项后统一复盘",16,Soft);
+        if(Button(1090,637,300,"全站考核    F",true))StartExam();
         Plate(1068,715,344,44);
         Label(1087,719,313,"P   "+hall.crowd.Mode+"       Esc   选项与退出",16,Paper);
     }
@@ -178,7 +183,7 @@ public partial class MetroDemo
         Label(82,400,420,"根据这条记录，是否需要进一步复核？",18,Soft,44);
         if(Button(82,462,430,"1     信息一致",false,53))Choose(false);
         else if(Button(82,526,430,"2     标为待复核",false,53))Choose(true);
-        Label(82,590,433,hint==""?"Tab   查阅知识索引":hint,16,hint==""?Soft:Warning,61);
+        Label(82,590,433,exam!=null?"提交后不可修改，全部完成后显示依据":hint==""?"Tab   查阅知识索引":hint,16,hint==""?Soft:Warning,61);
     }
     void DrawResult()
     {
@@ -202,7 +207,7 @@ public partial class MetroDemo
         Label(535,204,364,"暂停与选项",30,Paper,52,true);
         if(Button(535,279,366,"继续    Esc",true))paused=false;
         if(Button(535,343,366,"客流模式    /    "+hall.crowd.Mode))hall.crowd.Set((hall.crowd.Density+1)%3);
-        if(Button(535,407,366,"返回区域选择"))Home(area);
+        if(Button(535,407,366,exam!=null?"退出考核":"返回区域选择")){if(Unsaved)ConfirmLeave(false);else Home(area);}
         if(Button(535,471,366,"退出程序"))Application.Quit();
         Label(536,548,368,"位置与客流为模拟值，请以现场指引为准。",15,Soft);
     }

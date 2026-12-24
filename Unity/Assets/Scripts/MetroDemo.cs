@@ -10,7 +10,7 @@ public partial class MetroDemo : MonoBehaviour
     AudioSource speaker;
     AudioClip chime;
     Font font;
-    bool library,chart,paused,testing;
+    bool library,chart,paused,testing,leaving;
     string search="",hint="";
     int view,area;
     float seconds;
@@ -45,8 +45,8 @@ public partial class MetroDemo : MonoBehaviour
     }
     void Home(int zone)
     {
-        area=zone;view=0;seconds=0;hint="";
-        library=chart=paused=false;
+        exam=null;area=zone;view=0;seconds=0;hint="";
+        library=chart=paused=leaving=false;
         hall.Place(area);
         hall.rover.body.rotation=Quaternion.Euler(0,hall.zone.yaw+144,0);
         run=hall.zone.Session();
@@ -60,7 +60,15 @@ public partial class MetroDemo : MonoBehaviour
     }
     void Choose(bool flag)
     {
-        if(run.Submit(flag)){
+        var point=Current;
+        if(run.Submit(flag,exam==null)){
+            if(exam!=null){
+                exam.rows.Add((point,flag,area,hall.crowd.Mode));
+                if(run.State==Phase.Finished){
+                    exam.metres+=hall.distanceTravelled;
+                    exam.driveTime+=seconds;
+                }
+            }
             hint="";speaker.PlayOneShot(chime);
             if(run.State==Phase.Driving)hall.SetTarget(run.Completed);
         }else hint="再查看一次记录，检查信息是否完整、一致。";
@@ -79,14 +87,19 @@ public partial class MetroDemo : MonoBehaviour
             if(esc || Input.GetKeyDown(KeyCode.M))chart=false;
             return;
         }
-        if(esc){paused=!paused;return;}
+        if(esc){leaving=false;paused=!paused;return;}
         if(paused)return;
         if(Input.GetKeyDown(KeyCode.Tab)){library=true;return;}
         if(Input.GetKeyDown(KeyCode.M)){chart=true;return;}
         if(Input.GetKeyDown(KeyCode.P))hall.crowd.Set((hall.crowd.Density+1)%3);
-        if(Input.GetKeyDown(KeyCode.H)){Home(area);return;}
+        if(Input.GetKeyDown(KeyCode.H)){if(Unsaved)ConfirmLeave(false);else Home(area);return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.T)){StartTour();return;}
-        if(Input.GetKeyDown(KeyCode.R)){Begin();return;}
+        if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.F)){StartExam();return;}
+        if(Input.GetKeyDown(KeyCode.R)){if(Unsaved)ConfirmLeave(true);else if(exam!=null)StartExam();else Begin();return;}
+        if(exam!=null && run.State==Phase.Finished){
+            if(Input.GetKeyDown(KeyCode.Return))ContinueExam();
+            return;
+        }
         hall.rover.Scan(dt);
         if(run.State!=Phase.Review)hall.crowd.Tick(dt,hall.rover.body.position);
         if(run.State==Phase.Ready || run.State==Phase.Finished){
