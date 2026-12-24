@@ -89,16 +89,50 @@ public sealed class RangeScan
         }
         return range;
     }
+    public bool visible {get;private set;}
+    public float eventRange {get;private set;}
+    readonly bool[] eventHit=new bool[Count];
+
+    // Require direct returns across the object and clear sight to its centre.
+    // The label comes from the simulation, not from a real sensor classifier.
+    public static bool InSight(ConcoursePlan plan,HallEvent item,Vector2 pos,Vector2[] people,int n,out float range){
+        range=Radius;
+        if(!item.Ready)return false;
+        var delta=item.Center-pos;
+        if(delta.sqrMagnitude>Radius*Radius || delta.sqrMagnitude<.01f)return false;
+        if(item.Index==1){
+            for(int i=0;i<n;i++)if((people[i]-item.Center).sqrMagnitude<1.44f)return false;
+        }
+        range=Measure(plan,pos,delta.normalized,people,n,out string first);
+        if(first!=item.Target.label)return false;
+        var across=new Vector2(-delta.y,delta.x).normalized;
+        float edge=.36f*(Mathf.Abs(across.x)*item.Target.area.width+Mathf.Abs(across.y)*item.Target.area.height);
+        for(int side=-1;side<=1;side+=2){
+            Measure(plan,pos,(delta+across*(edge*side)).normalized,people,n,out string tag);
+            if(tag!=first)return false;
+        }
+        return true;
+    }
     public void Sample(Station hall){
         var pos=hall.Position;
         int n=hall.crowd.SampleOccupants(walkers);
         nearest=0;
+        var item=hall.sceneEvent;
+        int echoes=0;
         for(int i=0;i<Count;i++){
             distances[i]=Measure(hall.plan,pos,directions[i],walkers,n,out hits[i]);
+            eventHit[i]=item.Active && hits[i]==item.Target.label;
+            if(eventHit[i]){
+                echoes++;
+                hits[i]=item.Ready?"现场目标":"乘客";
+            }
             if(distances[i]<distances[nearest])nearest=i;
         }
+        visible=InSight(hall.plan,item,pos,walkers,n,out float range) && echoes>=3;
+        eventRange=range;
     }
-    public Color Ink(int i)=>distances[i]<1.25f?Coral:hits[i]=="乘客"?Amber:Teal;
+    public static readonly Color Signal=RGB("FA75CF");
+    public Color Ink(int i)=>visible && eventHit[i]?Signal:distances[i]<1.25f?Coral:hits[i]=="乘客"?Amber:Teal;
     public void Project(Station hall){
         plane.SetActive(true);
         plane.transform.position=hall.rover.body.position+Vector3.up*.065f;

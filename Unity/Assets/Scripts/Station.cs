@@ -10,6 +10,7 @@ public sealed class Station
     public readonly StationEvidence evidence;
     public readonly PassengerFlow crowd;
     public readonly StationCamera rig;
+    public readonly HallEvent sceneEvent;
     public readonly List<Vector2> route=new List<Vector2>();
     public Zone zone { get; private set; }
     public string blocked {get;private set;}
@@ -32,6 +33,7 @@ public sealed class Station
         evidence=new StationEvidence(kit);
         rover=new PatrolRover(kit);
         crowd=new PassengerFlow(kit);
+        sceneEvent=new HallEvent(kit,crowd,plan);
         rig=new StationCamera(plan);
         Place(0);
     }

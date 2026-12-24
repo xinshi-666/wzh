@@ -132,6 +132,14 @@ public sealed class ConcoursePlan
     const float Pitch=.25f;
     readonly bool[] passable=new bool[W*H];
     bool baked;
+    Block? activeEvent;
+    public void SetEvent(Block? next){
+        if(!activeEvent.HasValue && !next.HasValue)return;
+        if(activeEvent.HasValue)blocks.Remove(activeEvent.Value);
+        activeEvent=next;
+        if(next.HasValue)blocks.Add(next.Value);
+        baked=false;
+    }
     static Vector2 Cell(int index) => new Vector2(index%W*Pitch-WallX,index/W*Pitch-EndZ);
     int Nearest(Vector2 p)
     {

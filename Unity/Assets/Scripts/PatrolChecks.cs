@@ -51,6 +51,39 @@ public partial class MetroDemo
         distance=RangeScan.Measure(hall.plan,new Vector2(-6,8),Vector2.up,targets,0,out label);
         Require(label==null && distance==6,"scanner max range");
         Debug.Log("RANGE_SCAN_OK");
+        var item=hall.sceneEvent;
+        int fixedCount=hall.plan.blocks.Count;
+        for(int z=0;z<3;z++){
+            item.Select(z);hall.Place(z);
+            var origin=hall.Position;
+            if(z==0){scan.Sample(hall);Require(!scan.visible,"no fall alert while standing");}
+            item.Tick(2);
+            scan.Sample(hall);
+            Require(scan.visible && scan.eventRange>0 && scan.eventRange<6,"direct event "+z);
+            Require(hall.plan.Contact(item.Center)==item.Target.label,"event footprint");
+            Vector2 delta=(item.Center-origin).normalized;
+            var screen=Vector2.Lerp(origin,item.Center,.45f);
+            var occluders=new[]{screen,item.Center+Vector2.right*.85f};
+            Require(!RangeScan.InSight(hall.plan,item,origin,occluders,1,out _),"passenger in sightline");
+            if(z==1)Require(!RangeScan.InSight(hall.plan,item,origin,new[]{occluders[1]},1,out _),"attended bag");
+            Require(!RangeScan.InSight(hall.plan,item,item.Center-delta*7,occluders,0,out _),"out of range");
+            var wall=new ConcoursePlan.Block(screen.x,screen.y,.6f,.6f,"测试遮挡");
+            hall.plan.blocks.Add(wall);
+            scan.Sample(hall);Require(!scan.visible,"blocked by wall");
+            hall.plan.blocks.Remove(wall);
+            foreach(var stop in hall.zone.items){
+                var route=hall.plan.Route(origin,stop.stop);
+                Require(route.Count>0,"event detour");
+                foreach(var stepPos in route){
+                    Require(hall.plan.Clear(origin,stepPos),"event clearance");
+                    origin=stepPos;
+                }
+            }
+            item.Select(-1);
+            Require(hall.plan.blocks.Count==fixedCount && hall.plan.Contact(occluders[1],.01f)==null,"reset footprint");
+        }
+        Home(0);
+        Debug.Log("EVENT_SIGHT_OK 3");
         Require(hall.crowd.CheckFooting(),"stair clearance and turn continuity");
         Debug.Log("FOOTING_OK");
         var stream=hall.crowd;
