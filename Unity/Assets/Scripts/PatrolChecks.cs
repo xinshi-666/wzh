@@ -14,6 +14,8 @@ public partial class MetroDemo
         Application.logMessageReceived+=ExitFailedSmoke;
         yield return new WaitForSecondsRealtime(.55f);
         yield return Capture("home");
+        Require(hall.crowd.CheckFooting(),"stair clearance and turn continuity");
+        Debug.Log("FOOTING_OK");
         chart=true;yield return Capture("map");chart=false;
         library=true;yield return Capture("index");
         OpenStudio();
