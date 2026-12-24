@@ -33,6 +33,29 @@ public sealed partial class PassengerFlow
             lamp.gameObject.SetActive(allow);
         }
     }
+    sealed class Kiosk
+    {
+        readonly Transform panel,ticket;
+        readonly TextMesh title,detail;
+        int state=-1;
+        public Kiosk(HallKit kit,float z){
+            panel=kit.Part(kit.root,"自动售票交易显示","173F54",10.915f,1.412f,z-.115f,.008f,.467f,.781f,PrimitiveType.Cube,Glow);
+            title=kit.Text("",10.904f,1.49f,z-.115f,.094f,90);
+            detail=kit.Text("",10.904f,1.317f,z-.115f,.057f,90,Green);
+            ticket=kit.Part(kit.root,"单程票",Ivory,10.906f,.642f,z,.131f,.012f,.098f);
+            Display(0);
+        }
+        public void Display(int next){
+            if(next==state)return;
+            state=next;
+            panel.gameObject.SetActive(next>0);
+            title.gameObject.SetActive(next>0);detail.gameObject.SetActive(next>0);
+            ticket.gameObject.SetActive(next==3);
+            title.text=next==1?"选择目的地":next==2?"请扫码支付":"请取票";
+            detail.text=next==1?"单程票    /    1 张":next==2?"等待支付    ·    模拟":"出票成功    ↓";
+        }
+    }
+    public bool AllLanesUsed=>flows.TrueForAll(path=>path.passed>=2);
     sealed class Checkpoint
     {
         public Transform tray;
@@ -71,7 +94,7 @@ public sealed partial class PassengerFlow
                         At(1.86f,15.45f),At(1.86f,7.7f,-3));
                     path.search=path.Distance(1);path.collect=path.Distance(4);
                     path.reader=path.Distance(9);
-                    if(buy)path.machine=path.Distance(7);
+                    if(buy){path.machine=path.Distance(7);path.kiosk=new Kiosk(kit,s*z);}
                     if(buy)AddStream(path,b,lane,path.search-.94f,path.machine,path.reader-3.2f,path.reader+6.4f);
                     else AddStream(path,b,lane,path.search,path.search-1.88f,path.Distance(5)+.38f,
                         path.reader,path.reader-4.5f,path.reader+3.1f,path.length-4.5f,path.length-1.15f);
@@ -96,7 +119,7 @@ public sealed partial class PassengerFlow
     }
     public void Set(int density){
         Density=density;VisibleCount=Screened=Sold=Entries=Exits=Waiting=0;
-        foreach(var path in flows){path.portal.owner=null;path.portal.Move(1);}
+        foreach(var path in flows){path.passed=0;path.kiosk?.Display(0);path.portal.owner=null;path.portal.Move(1);}
         foreach(var belt in belts){belt.owner=null;belt.tray.gameObject.SetActive(false);}
         foreach(var p in people){
             p.arc=p.start;p.remaining=0;p.service=Service.None;p.walking=true;p.stance=0;
@@ -131,13 +154,20 @@ public sealed partial class PassengerFlow
     void Gesture(Person p){
         var action=p.service;
         bool buy=action==Service.Purchase,scan=action==Service.Read;
-        p.phone.gameObject.SetActive(scan);
+        bool paying=buy && p.remaining<4.25f && p.remaining>=1.6f;
+        p.phone.gameObject.SetActive(scan || paying);
+        if(buy)p.path.kiosk.Display(p.remaining>=4.25f?1:paying?2:3);
         if(action==Service.None)return;
         float s=p.stance;
         Vector3 forward=buy?Vector3.right:new Vector3(0,0,p.path.side*(action==Service.Collect||p.path.search<0?1:-1));
         p.root.rotation=Quaternion.Slerp(p.root.rotation,Quaternion.LookRotation(forward),s);
         p.head.localRotation=Quaternion.Euler(buy?5:19,0,0);
-        float angle=buy?(p.remaining<1?-26:-82+5*Mathf.Sin(5*p.remaining)):scan?-45:-31;
+        float angle=buy?(p.remaining<1.6f?-20:paying?-69:-82+5*Mathf.Sin(5*p.remaining)):scan?-45:-31;
+        if(buy){
+            float lean=p.remaining<1.6f?24:5;
+            p.chest.localRotation=Quaternion.Euler(lean,0,0);
+            p.head.localRotation=Quaternion.Euler(lean*.55f,0,0);
+        }
         int arm=action==Service.Collect?0:1;
         p.arms[arm].localRotation=Quaternion.Euler(angle*s,0,0);
         p.elbows[arm].localRotation=Quaternion.Euler(-32*s,0,0);
@@ -151,7 +181,7 @@ public sealed partial class PassengerFlow
         p.remaining-=dt;
         if(p.remaining>0)return;
         if(p.service==Service.Collect){Screened++;Belt(p.path).owner=null;}
-        if(p.service==Service.Purchase)Sold++;
+        if(p.service==Service.Purchase){Sold++;p.path.kiosk.Display(0);}
         p.service=Service.None;p.phone.gameObject.SetActive(false);
     }
     bool Blocked(Person p,Vector3 pos,float next){
@@ -193,7 +223,7 @@ public sealed partial class PassengerFlow
             p.stance=Mathf.MoveTowards(p.stance,0,dt*5);
             Pose(p,pos,dir);
             if(path.portal.owner==p && p.arc>path.reader+2.03f){
-                path.portal.owner=null;
+                path.portal.owner=null;path.passed++;
                 if(path.search<0)Exits++;else Entries++;
             }
         }

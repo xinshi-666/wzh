@@ -13,6 +13,8 @@ public sealed partial class PassengerFlow
         public int side;
         public float search=-1,collect=-1,machine=-1,reader;
         public Portal portal;
+        public int passed;
+        public Kiosk kiosk;
         public float Distance(int index){
             float result=0;
             for(int i=1;i<=index;i++)result+=Vector3.Distance(nodes[i-1],nodes[i]);

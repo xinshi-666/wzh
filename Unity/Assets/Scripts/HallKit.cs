@@ -128,7 +128,7 @@ public sealed class HallKit
     {
         Stamp(PrimitiveType.Quad,Paint("0A15236E",-1),new Vector3(x,.009f,z),new Vector3(w,d,1),Quaternion.Euler(90,0,0),Contacts);
     }
-    public void Text(string value,float x,float y,float z,float height,float yaw=0,string color=White,int layer=Signs)
+    public TextMesh Text(string value,float x,float y,float z,float height,float yaw=0,string color=White,int layer=Signs)
     {
         var obj=Node(root,"Sign · "+value,x,y,z);
         obj.gameObject.layer=layer;obj.rotation=Quaternion.Euler(0,yaw,0);
@@ -137,6 +137,7 @@ public sealed class HallKit
         m.font=font;m.fontSize=72;m.characterSize=height/7.2f;
         m.color=RGB(color);m.text=value;
         obj.GetComponent<MeshRenderer>().sharedMaterial=labels;
+        return m;
     }
     public void Bake()
     {
