@@ -25,6 +25,7 @@ public partial class MetroDemo : MonoBehaviour
         font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","DengXian","SimHei","Arial"},24);
         hall=new Station(transform,font);
         scan=new RangeScan(hall);
+        LoadVoice();
         speaker=gameObject.AddComponent<AudioSource>();
         var samples=new float[7200];
         for(int i=0;i<samples.Length;i++)samples[i]=.11f*(1-i/7200f)*Mathf.Sin(i*2*Mathf.PI*780/44100);
@@ -53,18 +54,18 @@ public partial class MetroDemo : MonoBehaviour
     }
     void Home(int zone)
     {
-        nextScan=0;recap=-1;retryNote="";
+        nextScan=0;recap=-1;retryNote="";narrator.Stop();cue=-1;
         exam=null;hall.evidence.Show(InspectionSet.Practice);area=zone;view=0;seconds=0;hint="";
         library=chart=paused=leaving=false;
         hall.Place(area);
         hall.rover.body.rotation=Quaternion.Euler(0,hall.zone.yaw+144,0);
         run=hall.zone.Session();
     }
-    void Begin(){Home(area);hall.Place(area);run.Begin();}
+    void Begin(){Home(area);hall.Place(area);run.Begin();Speak(0);}
     void Observe()
     {
         if(run.Observe(run.Completed,hall.Remaining)){
-            hall.Stop();hint="";speaker.PlayOneShot(chime);
+            hall.Stop();hint="";speaker.PlayOneShot(chime);Speak(1);
         }else hint="靠近目标至 1.5 m 以内再观察";
     }
     void Choose(bool flag)
@@ -79,7 +80,9 @@ public partial class MetroDemo : MonoBehaviour
                 }
             }
             hint="";speaker.PlayOneShot(chime);
+            narrator.Stop();
             if(run.State==Phase.Driving)hall.SetTarget(run.Completed);
+            else if(exam==null || !MoreZones)Speak(3);
         }else hint="再查看一次记录，检查信息是否完整、一致。";
     }
     void Update()
@@ -106,7 +109,7 @@ public partial class MetroDemo : MonoBehaviour
             if(esc || Input.GetKeyDown(KeyCode.M))chart=false;
             return;
         }
-        if(esc){leaving=false;paused=!paused;return;}
+        if(esc){leaving=false;paused=!paused;if(paused)narrator.Pause();else narrator.UnPause();return;}
         if(paused)return;
         if(Input.GetKeyDown(KeyCode.U)){ListFiles();return;}
         if(Input.GetKeyDown(KeyCode.B)){OpenStudio();return;}

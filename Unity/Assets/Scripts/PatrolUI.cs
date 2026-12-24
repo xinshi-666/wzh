@@ -227,11 +227,11 @@ public partial class MetroDemo
     {
         Blank();Plate(487,167,466,473);
         Label(535,204,364,"暂停与选项",30,Paper,52,true);
-        if(Button(535,279,366,"继续    Esc",true))paused=false;
+        if(Button(535,279,366,"继续    Esc",true)){paused=false;narrator.UnPause();}
         if(Button(535,343,366,"客流模式    /    "+hall.crowd.Mode))hall.crowd.Set((hall.crowd.Density+1)%3);
         if(Button(535,407,366,exam!=null?"退出考核":"返回区域选择")){if(Unsaved)ConfirmLeave(false);else Home(area);}
         if(Button(535,471,366,"退出程序"))Application.Quit();
-        Label(536,548,368,"位置与客流为模拟值，请以现场指引为准。",15,Soft);
+        VoiceButton();
     }
     void DrawIndex()
     {

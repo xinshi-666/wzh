@@ -28,3 +28,7 @@
 __pycache__/
 .DS_Store
 Thumbs.db
+
+# Local Mandarin voice assets
+/Unity/Assets/Resources/Narration/
+/Unity/Assets/Resources/Narration.meta

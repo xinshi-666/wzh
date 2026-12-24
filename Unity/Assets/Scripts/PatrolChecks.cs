@@ -14,6 +14,15 @@ public partial class MetroDemo
         Application.logMessageReceived+=ExitFailedSmoke;
         yield return new WaitForSecondsRealtime(.55f);
         yield return Capture("home");
+        if(speech[0]){
+            for(int i=0;i<speech.Length;i++){
+                Require(speech[i] && speech[i].length>4 && speech[i].length<5,"voice asset");
+                Speak(i);
+                Require(cue==i && narrator.clip==speech[i],"voice binding");
+            }
+            narrator.Stop();
+            Debug.Log("VOICE_BINDINGS_OK");
+        }
         var sensorPoint=new Vector2(9,28);
         var targets=new[]{new Vector2(10,28),new Vector2(11.5f,28)};
         float distance=RangeScan.Measure(hall.plan,sensorPoint,Vector2.right,targets,0,out var label);
