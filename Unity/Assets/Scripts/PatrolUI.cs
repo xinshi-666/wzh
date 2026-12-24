@@ -65,7 +65,8 @@ public partial class MetroDemo
         GUI.matrix=Matrix4x4.TRS(new Vector3(xInset,yInset,0),Quaternion.identity,Vector3.one*screenScale);
         if(style==null)style=new GUIStyle(GUI.skin.label){font=font,wordWrap=true,padding=new RectOffset()};
         if(step==LessonStep.Introduction){LessonHUD();GUI.matrix=old;return;}
-        if(inStudio)StudioUI();
+        if(watch)WatchUI();
+        else if(inStudio)StudioUI();
         else if(touring)TourHUD();
         else if(leaving)LeavePanel();
         else if(paused)DrawPause();
@@ -117,6 +118,7 @@ public partial class MetroDemo
         if(Button(295,681,201,"知识索引   Tab"))library=true;
         if(Button(1117,93,295,"机器人结构    B"))OpenStudio();
         if(Button(1117,152,295,"巡检示范    Y",true))StartLesson();
+        if(Button(1117,211,295,"客流观察    C"))StartWatch();
         Plate(1068,545,344,153);
         Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
         Label(1090,595,302,"记录首次判断，完成九项后统一复盘",16,Soft);

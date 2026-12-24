@@ -27,10 +27,25 @@ public partial class MetroDemo
             }
             Require(stream.Screened>=6 && stream.Sold>=3 && stream.Entries>=6 && stream.Exits>=6,"passenger service");
             Require(load==1 || maxWaiting>0,"queue");
+            Require(stream.AllLanesUsed,"all six lanes must cycle twice");
         }
         stream.Set(0);stream.Tick(.1f,Vector3.zero);
         Require(stream.VisibleCount==0 && !stream.Buying && !stream.Passing && !stream.Checking,"empty station");
         stream.Set(1);
+        StartWatch();
+        for(int i=0;i<18;i++)stream.Tick(.05f,hall.rover.body.position);
+        for(int i=0;i<4;i++){
+            if(i==2)for(int j=0;j<11;j++)stream.Tick(.05f,hall.rover.body.position);
+            focus=i;
+            yield return Capture("flow"+i);
+        }
+        focus=1;
+        for(int i=0;i<45;i++)stream.Tick(.05f,hall.rover.body.position);
+        yield return Capture("pay");
+        for(int i=0;i<43;i++)stream.Tick(.05f,hall.rover.body.position);
+        yield return Capture("collect");
+        EndWatch();
+        Require(!watch && stream.Density==1,"return from observation");
         chart=true;yield return Capture("map");chart=false;
         library=true;yield return Capture("index");
         OpenStudio();

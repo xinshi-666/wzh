@@ -86,6 +86,7 @@ public partial class MetroDemo : MonoBehaviour
             if(!hold)TickLesson(dt);
             return;
         }
+        if(watch){WatchInput(dt);return;}
         if(inStudio){StudioInput();return;}
         if(touring){TourTick(dt);return;}
         bool esc=Input.GetKeyDown(KeyCode.Escape);
@@ -104,6 +105,7 @@ public partial class MetroDemo : MonoBehaviour
         if(Input.GetKeyDown(KeyCode.M)){chart=true;return;}
         if(Input.GetKeyDown(KeyCode.P))hall.crowd.Set((hall.crowd.Density+1)%3);
         if(Input.GetKeyDown(KeyCode.H)){if(Unsaved)ConfirmLeave(false);else Home(area);return;}
+        if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.C)){StartWatch();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.T)){StartTour();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.Y)){StartLesson();return;}
         if(run.State==Phase.Ready && Input.GetKeyDown(KeyCode.F)){StartExam();return;}
@@ -136,6 +138,7 @@ public partial class MetroDemo : MonoBehaviour
 
     void LateUpdate()
     {
+        if(watch){hall.rig.Showcase(cameras[focus],look[focus]);return;}
         if(step==LessonStep.Introduction)return;
         if(inStudio){if(!guiding)lab.Pose(hall.rig.cam,Time.deltaTime);return;}
         if(touring)return;
