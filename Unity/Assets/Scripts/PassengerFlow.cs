@@ -1,10 +1,10 @@
 using UnityEngine;
 using System.Collections.Generic;
 using static HallKit;
-using static UnityEngine.PrimitiveType;
+
 
 // Scripted movement for comparing visibility, not a calibrated crowd or evacuation model.
-public sealed class PassengerFlow
+public sealed partial class PassengerFlow
 {
     sealed class Path
     {
@@ -32,7 +32,8 @@ public sealed class PassengerFlow
     }
     sealed class Person
     {
-        public Transform root,torso;
+        public Transform root,torso,chest,head;
+        public Transform[] elbows=new Transform[2],feet=new Transform[2];
         public Transform[] arms=new Transform[2],thighs=new Transform[2],legs=new Transform[2];
         public int rank;
         public Path path;
@@ -79,51 +80,32 @@ public sealed class PassengerFlow
             Pose(p,p.path.At(p.arc,out Vector3 heading),heading);
         }
     }
-    Person Make(int i)
-    {
-        var p=new Person{root=Node(parent,"乘客 "+i),scale=.935f+(i*23%13)*.009f};
-        string coat=Coat[(i*5+i/9)%Coat.Length],pants=Pant[i%5],skin=Skin[i%4];
-        p.root.localScale=Vector3.one*p.scale;
-        kit.Shadow(p.root,1.11f,.88f);
-        p.torso=Node(p.root,"Pelvis",0,.88f,0);
-        kit.Part(p.torso,"Coat",coat,0,.287f,0,.409f,.676f,.272f,Capsule);
-        kit.Part(p.torso,"Shoulders",coat,0,.493f,0,.462f,.191f,.241f,Sphere);
-        kit.Part(p.torso,"Neck",skin,0,.612f,0,.111f,.154f,.11f,Cylinder);
-        kit.Part(p.torso,"Head",skin,0,.755f,.022f,.197f,.257f,.219f,Sphere);
-        kit.Part(p.torso,"Hair","26242B",0,.815f,-.001f,.217f,.193f,.235f,Sphere);
-        kit.Part(p.torso,"Hair","282630",0,.75f,-.059f,.194f,i%3==1?.38f:.15f,.134f,Sphere);
-        if(i%3!=1){
-            kit.Part(p.torso,"Backpack",i%2==1?"6C533A":"213346",0,.305f,-.15f,.345f,.476f,.195f,Capsule);
-            kit.Part(p.torso,"Pocket",Edge,0,.251f,-.227f,.257f,.159f,.056f,Sphere);
-        }
-        for(int m=0;m<2;m++){
-            float a=m==0?-1:1;
-            var upper=Node(p.torso,"Shoulder",a*.209f,.486f,0);
-            p.arms[m]=upper;
-            kit.Part(upper,"Sleeve",coat,a*.026f,-.144f,0,.119f,.365f,.128f,Capsule);
-            kit.Part(upper,"Sleeve",coat,a*.03f,-.388f,.037f,.097f,.31f,.102f,Capsule).localRotation=Quaternion.Euler(-13,0,0);
-            kit.Part(upper,"Hand",skin,a*.031f,-.551f,.081f,.084f,.157f,.092f,Sphere);
-            var hip=Node(p.torso,"Hip",a*.092f,.009f,0);
-            p.thighs[m]=hip;
-            kit.Part(hip,"Trouser",pants,0,-.186f,0,.175f,.555f,.202f,Capsule);
-            var knee=Node(hip,"Knee",0,-.406f,0);
-            p.legs[m]=knee;
-            kit.Part(knee,"Trouser",pants,0,-.185f,0,.14f,.49f,.16f,Capsule);
-            kit.Part(knee,"Shoe",i%2==0?"C2C4C4":"1B2328",0,-.414f,.049f,.153f,.119f,.294f,Sphere);
-        }
-        return p;
-    }
+    // Distance-based gait: the support foot travels back at the walking speed.
+    // Solve two equal-length links for each ankle and keep the sole level in stance.
     static void Pose(Person p,Vector3 v,Vector3 facing)
     {
+        facing.y=0;
         p.root.SetPositionAndRotation(v,Quaternion.LookRotation(facing));
-        float u=p.arc*4.92f;
-        p.torso.localPosition=Vector3.up*(.883f+.018f*Mathf.Abs(Mathf.Sin(u)));
+        float cycle=Mathf.Repeat(p.arc/(1.08f*p.scale)+p.rank*.193f,1);
+        float angle=cycle*2*Mathf.PI;
+        float sway=Mathf.Sin(angle);
+        float pelvis=.844f-.023f*Mathf.Cos(2*angle);
+        p.torso.localPosition=new Vector3(.021f*sway,pelvis,0);
+        p.chest.localRotation=Quaternion.Euler(3,5*Mathf.Cos(angle),-1.8f*sway);
+        p.head.localRotation=Quaternion.Euler(-2,-4*Mathf.Cos(angle)+4*Mathf.Sin(p.arc*.92f),0);
         for(int i=0;i<2;i++){
-            float a=i==0?1:-1;
-            float step=a*Mathf.Sin(u);
-            p.arms[i].localRotation=Quaternion.Euler(-14*step,0,0);
-            p.thighs[i].localRotation=Quaternion.Euler(22*step-4,0,0);
-            p.legs[i].localRotation=Quaternion.Euler(7+Mathf.Max(0,a*Mathf.Cos(u))*27,0,0);
+            float phase=Mathf.Repeat(cycle+i*.5f,1);
+            float swing=Mathf.Max(0,phase*2-1);
+            float lift=Mathf.Sin(Mathf.PI*swing);
+            float z=phase<.5f?.27f-phase*1.08f:Mathf.SmoothStep(-.27f,.27f,swing);
+            float drop=pelvis-.07f-.092f*lift;
+            float bend=Mathf.Acos(Mathf.Clamp01(Mathf.Sqrt(z*z+drop*drop)/.812f))*Mathf.Rad2Deg;
+            float hip=-Mathf.Atan2(z,drop)*Mathf.Rad2Deg-bend;
+            p.thighs[i].localRotation=Quaternion.Euler(hip,0,0);
+            p.legs[i].localRotation=Quaternion.Euler(2*bend,0,0);
+            p.feet[i].localRotation=Quaternion.Euler(9*lift-hip-2*bend,0,0);
+            p.arms[i].localRotation=Quaternion.Euler(16*z/.27f+3,0,i==0?-3:3);
+            p.elbows[i].localRotation=Quaternion.Euler(-16+15*z,0,0);
         }
     }
     public void Set(int density)

@@ -37,8 +37,18 @@ public sealed class HallKit
         Font.textureRebuilt+=SyncFont;
     }
     void SyncFont(Font f){if(f==font && labels)labels.mainTexture=font.material.mainTexture;}
+    readonly List<Mesh> clothing=new List<Mesh>();
+    Material fabric;
+    public void Dress(Transform segment,Mesh mesh)
+    {
+        if(!fabric)fabric=new Material(Resources.Load<Shader>("Commuter"));
+        clothing.Add(mesh);
+        RenderMesh(segment,mesh,fabric,0);
+    }
     public void Release()
     {
+        foreach(var mesh in clothing)Object.Destroy(mesh);
+        if(fabric)Object.Destroy(fabric);
         Font.textureRebuilt-=SyncFont;
         Object.Destroy(labels);Object.Destroy(lake.mainTexture);Object.Destroy(lake);
         foreach(var m in materials.Values)Object.Destroy(m);
