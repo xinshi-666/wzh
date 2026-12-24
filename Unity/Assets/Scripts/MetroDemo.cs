@@ -48,6 +48,7 @@ public partial class MetroDemo : MonoBehaviour
     }
     void Home(int zone)
     {
+        recap=-1;retryNote="";
         exam=null;hall.evidence.Show(InspectionSet.Practice);area=zone;view=0;seconds=0;hint="";
         library=chart=paused=leaving=false;
         hall.Place(area);
@@ -86,6 +87,7 @@ public partial class MetroDemo : MonoBehaviour
             if(!hold)TickLesson(dt);
             return;
         }
+        if(recap>=0){RecapInput();return;}
         if(watch){WatchInput(dt);return;}
         if(inStudio){StudioInput();return;}
         if(touring){TourTick(dt);return;}
@@ -138,6 +140,7 @@ public partial class MetroDemo : MonoBehaviour
 
     void LateUpdate()
     {
+        if(recap>=0){RecapCamera();return;}
         if(watch){hall.rig.Showcase(cameras[focus],look[focus]);return;}
         if(step==LessonStep.Introduction)return;
         if(inStudio){if(!guiding)lab.Pose(hall.rig.cam,Time.deltaTime);return;}

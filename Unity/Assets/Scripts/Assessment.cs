@@ -97,7 +97,7 @@ public partial class MetroDemo
         Label(760,77,533,$"误判 {exam.rows.Count-exam.Correct} 项     行驶 {exam.metres:F1} m     驾驶阶段 {exam.driveTime:F1} s",19,Accent);
         Label(152,137,270,"区域   /   观察点",17,Soft);
         Label(420,137,230,"你的判断       参考判断",17,Soft);
-        Label(660,137,560,"模拟记录判读依据",17,Soft);
+        Label(660,137,560,"判读依据",17,Soft);
         for(int i=0;i<exam.rows.Count;i++){
             var r=exam.rows[i];float y=181+i*50;
             bool ok=r.answer==r.point.flag;
@@ -106,9 +106,12 @@ public partial class MetroDemo
             Label(152,y+7,255,new[]{"北厅","南厅","中央"}[r.zone]+"   "+r.point.title,18,Paper);
             Label(420,y+7,110,r.answer?"待复核":"一致",18,ok?Accent:Warning);
             Label(535,y+7,115,r.point.flag?"待复核":"一致",18,Paper);
-            Label(660,y+7,624,r.point.reason,17,ok?Soft:Warning);
+            Label(660,y+7,497,r.point.reason,17,ok?Soft:Warning);
+            if(Button(1177,y+6,111,"回看",false,38)){OpenRecap(i);return;}
         }
-        Label(152,636,1100,hint==""?"黄色标记为误判。离开前可导出模拟成绩，记录仅保存在本机。":hint,16,Soft);
+        string note=hint!=""?hint:retryNote!=""?retryNote:"黄色表示误判。点击回看可重现本题的设备状态。";
+        Label(152,636,1100,$"题组 LX-{exam.set.Code}     /     {note}",16,Soft);
+        if(exam.Correct<exam.rows.Count && Button(632,692,236,"错题再练")){StartCorrection();return;}
         if(Button(152,692,220,"返回首页   H")){if(Unsaved)ConfirmLeave(false);else Home(0);return;}
         if(Button(392,692,220,"重新考核   R")){if(Unsaved)ConfirmLeave(true);else StartExam();return;}
         if(exam.saved==null){

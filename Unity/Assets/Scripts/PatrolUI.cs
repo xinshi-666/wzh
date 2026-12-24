@@ -65,7 +65,8 @@ public partial class MetroDemo
         GUI.matrix=Matrix4x4.TRS(new Vector3(xInset,yInset,0),Quaternion.identity,Vector3.one*screenScale);
         if(style==null)style=new GUIStyle(GUI.skin.label){font=font,wordWrap=true,padding=new RectOffset()};
         if(step==LessonStep.Introduction){LessonHUD();GUI.matrix=old;return;}
-        if(watch)WatchUI();
+        if(recap>=0)RecapUI();
+        else if(watch)WatchUI();
         else if(inStudio)StudioUI();
         else if(touring)TourHUD();
         else if(leaving)LeavePanel();

@@ -144,6 +144,20 @@ public partial class MetroDemo
         }
         Require(exam.Correct==6 && exam.metres>0 && exam.driveTime>0,"total");
         yield return Capture("assessment");
+        OpenRecap(3);
+        yield return Capture("recap");
+        StartCorrection();
+        Require(recap==1,"only missed questions");
+        yield return Capture("correction");
+        for(int k=0;k<3;k++){
+            Require(recap==1+k*3,"missed sequence");
+            bool expected=exam.rows[recap].point.flag;
+            Retry(expected);Retry(!expected);
+            if(k==0)yield return Capture("explained");
+            NextError();
+        }
+        Require(recap==-1 && mastered==3 && repeated==3 && exam.Correct==6 && exam.rows.Count==9,"immutable result");
+        Debug.Log("RECAP_CHECKS_OK");
         exam.Export(Application.temporaryCachePath);
         Require(File.ReadAllLines(exam.saved).Length==12,"CSV rows");
         StartExam();
