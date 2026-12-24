@@ -15,7 +15,23 @@ public partial class MetroDemo
         yield return new WaitForSecondsRealtime(.55f);
         yield return Capture("home");
         chart=true;yield return Capture("map");chart=false;
-        library=true;yield return Capture("index");library=false;
+        library=true;yield return Capture("index");
+        OpenStudio();
+        var initial=hall.rover.body.position;
+        for(int part=0;part<4;part++){
+            lab.Select(part);
+            lab.Pose(hall.rig.cam,1);
+            yield return Capture("studio"+part);
+            var pt=hall.rig.cam.WorldToViewportPoint(lab.Anchor());
+            Require(pt.x>.33f && pt.x<1 && pt.y>.1f && pt.y<.9f,"studio focus");
+        }
+        lab.split=false;lab.Pose(hall.rig.cam,1);
+        yield return Capture("assembled");
+        Require(Vector3.Distance(lab.sample.laser.localPosition,hall.rover.laser.localPosition)<.001f,"assembly");
+        CloseStudio();
+        Require(library && hall.rover.body.position==initial && !lab.sample.body.gameObject.activeSelf,"studio restore");
+        library=false;
+        Debug.Log("ROBOT_STUDIO_OK");
         for(int j=0;j<3;j++){
             Home(j);Begin();
             hall.crowd.Set(2);
@@ -63,6 +79,11 @@ public partial class MetroDemo
                 }
                 Observe();
                 Require(run.State==Phase.Review,"assessment arrival");
+                if(i==2){
+                    var pos=hall.Position;
+                    OpenStudio();lab.Pose(hall.rig.cam,.1f);CloseStudio();
+                    Require(hall.Position==pos && run.State==Phase.Review && exam.rows.Count==3*j+i,"preserve exam");
+                }
                 Choose(i==1?!Current.flag:Current.flag);
                 Require(exam.rows.Count==j*3+i+1,"first answer");
             }

@@ -16,7 +16,7 @@ public partial class MetroDemo : MonoBehaviour
     float seconds;
     readonly string[] views={"跟随","车载","俯视"};
     Item Current => hall.zone.items[Mathf.Min(run.Completed,run.Count-1)];
-    bool Modal => library || chart || paused;
+
 
     void Start()
     {
@@ -77,6 +77,7 @@ public partial class MetroDemo : MonoBehaviour
     {
         if(testing)return;
         float dt=Mathf.Min(Time.deltaTime,.1f);
+        if(inStudio){StudioInput();return;}
         if(touring){TourTick(dt);return;}
         bool esc=Input.GetKeyDown(KeyCode.Escape);
         if(library){
@@ -89,6 +90,7 @@ public partial class MetroDemo : MonoBehaviour
         }
         if(esc){leaving=false;paused=!paused;return;}
         if(paused)return;
+        if(Input.GetKeyDown(KeyCode.B)){OpenStudio();return;}
         if(Input.GetKeyDown(KeyCode.Tab)){library=true;return;}
         if(Input.GetKeyDown(KeyCode.M)){chart=true;return;}
         if(Input.GetKeyDown(KeyCode.P))hall.crowd.Set((hall.crowd.Density+1)%3);
@@ -124,6 +126,7 @@ public partial class MetroDemo : MonoBehaviour
 
     void LateUpdate()
     {
+        if(inStudio){lab.Pose(hall.rig.cam,Time.deltaTime);return;}
         if(touring)return;
         hall.rig.Frame(hall.rover.body,hall.zone,Current,view,run.State==Phase.Ready,run.State==Phase.Review,run.State==Phase.Finished);
     }

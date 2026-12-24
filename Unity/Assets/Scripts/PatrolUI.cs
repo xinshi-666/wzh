@@ -64,7 +64,8 @@ public partial class MetroDemo
         var old=GUI.matrix;
         GUI.matrix=Matrix4x4.TRS(new Vector3(xInset,yInset,0),Quaternion.identity,Vector3.one*screenScale);
         if(style==null)style=new GUIStyle(GUI.skin.label){font=font,wordWrap=true,padding=new RectOffset()};
-        if(touring)TourHUD();
+        if(inStudio)StudioUI();
+        else if(touring)TourHUD();
         else if(leaving)LeavePanel();
         else if(paused)DrawPause();
         else if(chart)DrawPlan();
@@ -112,6 +113,7 @@ public partial class MetroDemo
         if(Button(325,606,171,"漫游展示    T",false,57))StartTour();
         if(Button(80,681,201,"全站平面图   M"))chart=true;
         if(Button(295,681,201,"知识索引   Tab"))library=true;
+        if(Button(1117,93,295,"机器人结构    B"))OpenStudio();
         Plate(1068,545,344,153);
         Label(1090,558,305,"北厅 → 南厅 → 中央付费区",19,Paper,35,true);
         Label(1090,595,302,"记录首次判断，完成九项后统一复盘",16,Soft);
@@ -139,7 +141,7 @@ public partial class MetroDemo
         Plate(501,689,438,42);
         Center(501,689,438,42,msg,17,hall.blocked!=""?Warning:Paper);
         Plate(28,745,1384,45);
-        Center(28,745,1384,45,"W / S  移动      A / D  转向      G  辅助行驶      V  视角      M  地图      P  客流      Tab  知识      H  换区      R  重练      Esc  暂停",18,Paper);
+        Center(28,745,1384,45,"W / S  移动      A / D  转向      G  辅助行驶      V  视角      M  地图      P  客流      Tab  知识      B  结构      H  首页      R  重练      Esc  暂停",18,Paper);
     }
     string Compass()
     {
@@ -214,6 +216,7 @@ public partial class MetroDemo
     void DrawIndex()
     {
         Blank();Plate(211,39,1018,735);Label(252,66,420,"知识索引",32,Accent,52,true);
+        if(Button(762,69,210,"查看机器人结构")){OpenStudio();return;}
         if(Button(1006,69,180,"返回    Esc"))library=false;
         Label(254,139,103,"检索",19,Paper);
         var input=new GUIStyle(GUI.skin.textField){font=font,fontSize=22,padding=new RectOffset(12,12,4,4)};
